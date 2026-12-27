@@ -19,12 +19,17 @@ pnpm dev          # http://127.0.0.1:3000
 routes/       pages: / (landing), /ja, /docs/ and /docs/quickstart/; /docs/[...slug] renders content/docs/
 content/docs/ the framework docs, synced from Tettu0530/nowaki: node scripts/sync-docs.mjs <tag> (never edit by hand)
 components/   shared server components
-islands/      client islands (only the copy button; the island map is CSS)
-lib/          copy (i18n.ts), landing and docs styles, version and bundle size
-assets/fonts/ self-hosted Geist, Geist Mono, Geist Serif (Latin subsets, OFL)
-static/       robots.txt, llms.txt, .well-known/ai-catalog.json (copied to public/)
-scripts/      prerender.sh (manual static export)
+islands/      client islands (only the copy button; the weather chart and its switches are SVG and CSS)
+lib/          copy (i18n.ts), styles (style.ts is the base, motion-style.ts the scroll and page transitions), the chart geometry (chart.ts, coast.ts), version and bundle size
+assets/fonts/ self-hosted Barlow, Barlow Semi Condensed, Overpass Mono (Latin subsets, OFL)
+static/       robots.txt, llms.txt, og.png, .well-known/ai-catalog.json (copied to public/)
+scripts/      docs sync, coastline and social-image generators, prerender finishing
 ```
+
+## Design
+
+[DESIGN.md](./DESIGN.md) describes the visual system: a surface weather chart where every isobar is 1 KB of JavaScript.
+The coastline is from [Natural Earth](https://www.naturalearthdata.com/) (public domain).
 
 ## Deploy
 
