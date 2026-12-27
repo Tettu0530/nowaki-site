@@ -1,17 +1,19 @@
+import Doc from "../../components/Doc.tsx";
 import { DOCS_HEAD } from "../../lib/docs-style.ts";
 
 export const lang = "en";
 export const title = "Nowaki docs · Overview";
 export const head = DOCS_HEAD;
 
+const TOC = [
+  { id: "why-it-exists", text: "Why it exists" },
+  { id: "the-three-pillars", text: "The three pillars" },
+  { id: "whats-in-the-box", text: "What's in the box" },
+];
+
 export default function Overview() {
   return (
-    <>
-      <h1>Nowaki <span class="badge">pre-1.0</span></h1>
-      <p class="lead">
-        A full-stack web framework with a Rust toolchain. Full-stack like Next.js, islands like
-        Astro, installed with npm, no Rust required.
-      </p>
+    <Doc path="/docs/" title="Nowaki" toc={TOC} lead={<p>A full-stack web framework with a Rust toolchain. Full-stack like Next.js, islands like Astro, installed with npm, no Rust required.</p>}>
 
       <p>
         Nowaki (野分) renders your pages to HTML on the server and hydrates only the components you
@@ -20,7 +22,7 @@ export default function Overview() {
         milliseconds and a changed file re-transforms in single-digit milliseconds.
       </p>
 
-      <h2>Why it exists</h2>
+      <h2 id="why-it-exists">Why it exists</h2>
       <p>
         Most JavaScript frameworks run their toolchain on a JavaScript toolchain. Nowaki moves that
         pipeline to Rust while keeping the things that make Next.js productive (file-based routing,
@@ -29,7 +31,7 @@ export default function Overview() {
         libraries), and you ship almost no client JavaScript by default.
       </p>
 
-      <h2>The three pillars</h2>
+      <h2 id="the-three-pillars">The three pillars</h2>
       <table>
         <tr>
           <th>Rust toolchain</th>
@@ -45,7 +47,7 @@ export default function Overview() {
         </tr>
       </table>
 
-      <h2>What's in the box</h2>
+      <h2 id="whats-in-the-box">What's in the box</h2>
       <ul>
         <li><strong><a href="/docs/guides/routing/">Routing</a> and <a href="/docs/guides/data/">data</a></strong>: file-based routes, nested layouts, middleware, loaders, form actions, API routes, <code>"use server"</code> functions and streaming SSR.</li>
         <li><strong><a href="/docs/guides/islands/">Islands</a></strong>: <code>client:load</code> / <code>idle</code> / <code>visible</code> / <code>media</code> / <code>only</code> decide when an island hydrates, and a JS budget per route fails the build when it is exceeded.</li>
@@ -68,6 +70,6 @@ export default function Overview() {
         versioning</a>). It's published on npm and crates.io, but not yet recommended for
         production-critical work.
       </div>
-    </>
+    </Doc>
   );
 }

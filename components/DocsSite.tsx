@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { STRINGS, GH } from "../lib/i18n.ts";
 import type { Locale } from "../lib/i18n.ts";
+import { Arrow, Bar } from "./ui.tsx";
 
 type Stat = { median: number; p25: number; p75: number };
 type Size = { cold: Stat; warm: Stat; pages: Record<string, { jsKB: number }> };
@@ -20,14 +21,6 @@ function load(): DocsSite | null {
   }
 }
 const DATA = load();
-
-function Arrow() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" style="display:inline-block;vertical-align:-2px;margin-left:.35em">
-      <path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-    </svg>
-  );
-}
 
 const ms = (v: number) => `${Math.round(v).toLocaleString("en-US")} ms`;
 
@@ -56,18 +49,10 @@ export default function DocsSite({ locale }: { locale: Locale }) {
             { label: `Astro · ${t.cold}`, v: astro.sizes[n].cold.median, us: false },
           ];
           return (
-            <div class="bars__group">
+            <div class="bars">
               <h4>{t.group.replace("{n}", n)}</h4>
               {rows.map((r) => (
-                <div>
-                  <div class="bar__top">
-                    <span class={`bar__label${r.us ? " is-us" : ""}`}>{r.label}</span>
-                    <span class={`bar__val${r.us ? "" : " is-muted"}`}>{ms(r.v)}</span>
-                  </div>
-                  <div class="bar__track">
-                    <div class={`bar__fill${r.us ? "" : " is-muted"}`} style={`width:${Math.max((r.v / max) * 100, 1).toFixed(1)}%`} />
-                  </div>
-                </div>
+                <Bar label={r.label} value={ms(r.v)} width={r.v / max} us={r.us} />
               ))}
             </div>
           );
@@ -78,12 +63,12 @@ export default function DocsSite({ locale }: { locale: Locale }) {
         {t.js.replace("{nowaki}", String(jsOf(now))).replace("{astro}", String(jsOf(astro)))}
       </p>
       <p class="note bench__note">{t.note.replace("{machine}", machine).replace("{date}", DATA.measured).replace("{nowaki}", now.version).replace("{astro}", astro.version)}</p>
-      <p style="display:flex;flex-wrap:wrap;gap:8px 24px">
+      <p class="bench__links">
         <a class="tlink bench__src" href={`${GH}/blob/main/BENCHMARKS.md#docs-site--nowaki-vs-astro`}>
           {t.method}
           <Arrow />
         </a>
-        <a class="tlink bench__src" href={locale === "ja" ? "/docs/migrate-from-astro/" : "/docs/migrate-from-astro/"}>
+        <a class="tlink bench__src" href="/docs/migrate-from-astro/">
           {t.guide}
           <Arrow />
         </a>

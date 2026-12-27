@@ -1,3 +1,4 @@
+import Doc from "../../components/Doc.tsx";
 import { DOCS_HEAD } from "../../lib/docs-style.ts";
 import Code from "../../components/Code.tsx";
 
@@ -5,15 +6,24 @@ export const lang = "en";
 export const title = "Nowaki docs · Quickstart";
 export const head = DOCS_HEAD;
 
+const TOC = [
+  { id: "scaffold", text: "Scaffold" },
+  { id: "release-candidate", text: "Try the 1.0 release candidate" },
+  { id: "develop", text: "Develop" },
+  { id: "build-serve", text: "Build & serve" },
+  { id: "project-layout", text: "Project layout" },
+  { id: "your-first-route", text: "Your first route" },
+  { id: "updating", text: "Updating" },
+  { id: "next", text: "Next" },
+];
+
 // The site's own getting-started page. Everything deeper lives in the synced framework docs
 // (content/docs/); link there rather than repeating it here.
 export default function Quickstart() {
   return (
-    <>
-      <h1>Quickstart</h1>
-      <p class="lead">From nothing to a running app in about a minute, without installing Rust.</p>
+    <Doc path="/docs/quickstart/" title="Quickstart" toc={TOC} lead={<p>From nothing to a running app in about a minute, without installing Rust.</p>}>
 
-      <h2>Scaffold</h2>
+      <h2 id="scaffold">Scaffold</h2>
       <Code src={`npm create nowaki@latest my-app
 cd my-app
 npm install`} />
@@ -39,7 +49,7 @@ npx nowaki@next upgrade --to next`} />
         that exists, add <code>--prefer-online</code>.
       </p>
 
-      <h2>Develop</h2>
+      <h2 id="develop">Develop</h2>
       <Code src={`npm run dev   # → nowaki dev`} />
       <p>
         The Rust/oxc pipeline transforms files on demand. Pages render to HTML; the components under{" "}
@@ -49,7 +59,7 @@ npx nowaki@next upgrade --to next`} />
         app over MCP. See <a href="/docs/guides/dev-experience/">Dev experience</a>.
       </p>
 
-      <h2>Build &amp; serve</h2>
+      <h2 id="build-serve">Build &amp; serve</h2>
       <Code src={`npm run build   # → nowaki build   (scope-hoisted, content-hashed ESM + SSR modules)
 npm run start   # → nowaki start   (Rust front + Node renderer)`} />
       <p>
@@ -58,7 +68,7 @@ npm run start   # → nowaki start   (Rust front + Node renderer)`} />
         adapter in <a href="/docs/deploy/">Deploy</a>.
       </p>
 
-      <h2>Project layout</h2>
+      <h2 id="project-layout">Project layout</h2>
       <Code src={`my-app/
   routes/
     index.tsx          # /
@@ -74,7 +84,7 @@ npm run start   # → nowaki start   (Rust front + Node renderer)`} />
     todos.ts           # "use server" functions (optional)
   nowaki.config.mjs    # routing config and plugins (optional)`} />
 
-      <h2>Your first route</h2>
+      <h2 id="your-first-route">Your first route</h2>
       <Code src={`// routes/index.tsx
 import Counter from "../islands/Counter.tsx";
 
@@ -106,13 +116,13 @@ npx nowaki upgrade           # nowaki + @nowaki-dev/runtime → latest`} />
         (and summarizes 0.14 to 0.16), with what to do.
       </p>
 
-      <h2>Next</h2>
+      <h2 id="next">Next</h2>
       <ul>
         <li><a href="/docs/guides/routing/">Routing</a> and <a href="/docs/guides/data/">Data</a>: routes, loaders, actions, API routes and server functions.</li>
         <li><a href="/docs/guides/islands/">Islands and hydration</a> and <a href="/docs/guides/jetstream/">Jetstream live islands</a>.</li>
         <li><a href="/docs/guides/content/">Content</a> for Markdown, MDX and Markdoc sites.</li>
         <li><a href="/docs/migrate-from-nextjs/">Migrating from Next.js</a> or <a href="/docs/migrate-from-astro/">from Astro</a>.</li>
       </ul>
-    </>
+    </Doc>
   );
 }

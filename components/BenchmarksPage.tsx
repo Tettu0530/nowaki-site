@@ -15,19 +15,19 @@ export default function BenchmarksPage({ locale }: { locale: Locale }) {
   const base = locale === "ja" ? "/ja/" : "/";
   return (
     <Page locale={locale} page="benchmarks" slug="benchmarks">
-      <Opener h1={b.h1} lead={b.lead} docs={{ href: `${SITE_GH}/tree/main/benchmarks`, label: b.method }} other={{ href: base, label: b.back }} />
+      <Opener locale={locale} seed="benchmarks" h1={b.h1} lead={b.lead} docs={{ href: `${SITE_GH}/tree/main/benchmarks`, label: b.method }} other={{ href: base, label: b.back }} />
 
       <section class="sec wrap" id="compare" aria-labelledby="cmp-h">
         <div class="sec__head">
           <h2 id="cmp-h">{s.compare.h2}</h2>
           <p class="lead">{s.compare.lead}</p>
         </div>
-        <div class="tbl" role="region" aria-labelledby="cmp-h" tabIndex={0}>
+        <div class="xt" role="region" aria-labelledby="cmp-h" tabIndex={0}>
           <table>
             <thead>
               <tr>
                 <th scope="col">
-                  <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">{locale === "ja" ? "項目" : "Feature"}</span>
+                  <span class="vh">{locale === "ja" ? "項目" : "Feature"}</span>
                 </th>
                 {s.compare.cols.map((c, i) => (
                   <th scope="col" class={i === 0 ? "is-n" : undefined}>
@@ -41,7 +41,7 @@ export default function BenchmarksPage({ locale }: { locale: Locale }) {
                 <tr>
                   <th scope="row">
                     {r.feature}
-                    {"highlight" in r && r.highlight ? <span class="jet-tag">{s.compare.onlyTag}</span> : null}
+                    {"highlight" in r && r.highlight ? <span class="only">{s.compare.onlyTag}</span> : null}
                   </th>
                   <td class="is-n">{r.nowaki}</td>
                   <td>{r.next}</td>

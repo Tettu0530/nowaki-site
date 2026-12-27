@@ -1,10 +1,11 @@
 // "At scale": the same blog at 1 to 1000 pages and at 1 or 10 islands, five frameworks.
-// Server-rendered SVG (no client JS): a highlight chart (Nowaki in susuki, the rest grey),
+// Server-rendered SVG (no client JS): a highlight chart (Nowaki in blue, the rest pale),
 // direct labels at each line's end, a native tooltip on every point, and a table view.
 import { SCALING, PAGES, SOURCE_COMMIT } from "../lib/scaling.ts";
 import type { ScalingFw } from "../lib/scaling.ts";
 import { STRINGS } from "../lib/i18n.ts";
 import type { Locale } from "../lib/i18n.ts";
+import { Arrow, Bar } from "./ui.tsx";
 
 const ORDER = ["nowaki", "astro", "sveltekit", "next", "nuxt"];
 const W = 480;
@@ -75,11 +76,11 @@ function Chart({ title, metric, axis, fws }: { title: string; metric: "static" |
           const pts = PAGES.map((p, i) => `${x(i).toFixed(1)},${y(val(f, p).median).toFixed(1)}`).join(" ");
           return (
             <g class={`sc__s${us ? " is-us" : ""}`}>
-              <polyline points={pts} />
+              <polyline points={pts} pathLength={1} />
               {PAGES.map((p, i) => {
                 const s = val(f, p);
                 return (
-                  <circle cx={x(i)} cy={y(s.median)} r="4">
+                  <circle cx={x(i)} cy={y(s.median)} r="4" style={`--i:${i}`}>
                     <title>{`${f.label} ${minor(f.version)}, ${p} ${axis}: ${s.median} ms (${Math.round(s.p25)}–${Math.round(s.p75)})`}</title>
                   </circle>
                 );
@@ -116,7 +117,7 @@ export default function Scaling({ locale }: { locale: Locale }) {
   const note = t.note.replace("{machine}", SCALING.machine.split(",").slice(0, 3).join(",")).replace("{date}", SCALING.measured);
   const fmt = (v: number) => String(Math.round(v));
   return (
-    <div class="scale" id="scale">
+    <div class="bench" id="scale">
       <div class="bench__head">
         <h3 dangerouslySetInnerHTML={{ __html: t.h3 }} />
         <p class="lead">{t.lead}</p>
@@ -125,26 +126,21 @@ export default function Scaling({ locale }: { locale: Locale }) {
         <Chart title={t.charts[0]} metric="static" axis={t.axis} fws={fws} />
         <Chart title={t.charts[1]} metric="devFirst" axis={t.axis} fws={fws} />
       </div>
-      <div class="bars__group scale__js">
+      <div class="bars scale__js">
         <h4>{t.jsTitle}</h4>
-        {js.map((r) => {
-          const us = r.k === "nowaki";
-          return (
-            <div>
-              <div class="bar__top">
-                <span class={`bar__label${us ? " is-us" : ""}`}>
-                  {r.f.label} <small>{minor(r.f.version)}</small>
-                </span>
-                <span class={`bar__val${us ? "" : " is-muted"}`}>
-                  {r.one.toFixed(1)} → {r.ten.toFixed(1)} KB <small>+{r.per.toFixed(2)} {t.perIsland}</small>
-                </span>
-              </div>
-              <div class="bar__track">
-                <div class={`bar__fill${us ? "" : " is-muted"}`} style={`width:${Math.max((r.ten / maxJs) * 100, 1).toFixed(1)}%`} />
-              </div>
-            </div>
-          );
-        })}
+        {js.map((r) => (
+          <Bar
+            label={r.f.label}
+            version={minor(r.f.version)}
+            value={
+              <>
+                {r.one.toFixed(1)} → {r.ten.toFixed(1)} KB <small>+{r.per.toFixed(2)} {t.perIsland}</small>
+              </>
+            }
+            width={r.ten / maxJs}
+            us={r.k === "nowaki"}
+          />
+        ))}
         {leader ? <p class="note scale__leader">{leader}</p> : null}
       </div>
       <details class="scale__table">
@@ -181,6 +177,7 @@ export default function Scaling({ locale }: { locale: Locale }) {
       <p class="note bench__note">{note}</p>
       <a class="tlink bench__src" href={`https://github.com/Tettu0530/nowaki/blob/${SOURCE_COMMIT}/benchmarks/compare/README.md`}>
         {t.method}
+        <Arrow />
       </a>
     </div>
   );

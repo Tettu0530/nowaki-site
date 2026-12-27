@@ -1,5 +1,6 @@
-import { BASE_CSS, LANDING_CSS, EXPLAINER_CSS, FONT_PRELOADS, FAVICON } from "./landing-style.ts";
+import { BASE_CSS, FONT_PRELOADS, FAVICON, THEME_COLOR } from "./style.ts";
 import { HOME_CSS } from "./home-style.ts";
+import { PAGE_CSS } from "./page-style.ts";
 
 export const locales = ["en", "ja"] as const;
 export type Locale = (typeof locales)[number];
@@ -15,70 +16,6 @@ export const STRINGS = {
     desc: "Nowaki (野分) is a full-stack web framework on a Rust toolchain (oxc). Pages render to HTML; only the islands you mark ship JavaScript, and Jetstream islands ship none. Installed with npm, no Rust required.",
     ogTitle: "Nowaki: full-stack like Next.js, islands like Astro, installed with npm",
     nav: { docs: "Docs", jetstream: "Jetstream", architecture: "Architecture", github: "GitHub", compare: "Benchmarks", start: "Get started", lang: "Language", menu: "Menu" },
-    hero: {
-      latest: "Latest release",
-      notes: "Release notes",
-      h1a: "Full-stack like Next.js.",
-      h1b: "<em>Islands</em> like Astro.",
-      sub: "Routes, loaders and actions, rendered to HTML. Only the islands you mark ship JavaScript, and a Jetstream island ships none.",
-      note: "No Rust needed. The API is frozen since 0.20, ahead of 1.0.",
-      docs: "Quickstart",
-      key: ["HTML, 0 KB JS", "Island, hydrates", "Jetstream, stays live", "Illustration"],
-    },
-    release: {
-      h2: "New in this release",
-      items: [
-        { title: "About 4x faster rendering", body: "Production servers imported each route's module on every request, a round trip to the ESM loader hooks. Now it happens once: about 4x the throughput on <code>nowaki start</code> and the Node adapters." },
-        { title: "A JS budget per route", body: "Every build prints each route's first-load JS. <code>export const budget = { js: 12 }</code> fails the build above 12\u00a0KB, and <code>{ js: 0 }</code> promises none." },
-        { title: "MCP for coding agents", body: "While <code>nowaki dev</code> runs, agents such as Claude Code can read the routes, the module graph, recent errors and the config. Loopback only." },
-        { title: "Less waiting on delivery", body: "Assets pre-compressed to br and gzip with ETags and 304s, ISR pages cached from the first request, streams no longer buffered, and <code>streaming = \"early\"</code> sends the shell before loaders run." },
-        { title: "Jetstream, v0.15 finished", body: "Stale pages reload for fresh state, rooms survive a <code>nowaki start</code> restart, and a publish renders once for every viewer who can share it." },
-        { title: "Hints for islands that need no JS", body: "<code>nowaki build</code> points out client islands that could be live islands, and ones that need not be islands at all." },
-      ],
-    },
-    proof: {
-      h2: "This page ships {kb} KB of JavaScript.",
-      lead: "Two copy buttons are the only code that runs here. Everything that moves is CSS.",
-      groups: ["This site, gzip"],
-      bars: [
-        { label: "This page", value: "{kb} KB", group: 0 },
-        { label: "A page with no islands", value: "0 KB", group: 0 },
-      ],
-      note: `How that compares with Astro, SvelteKit, Next.js and Nuxt on one app is <a class="tlink" href="#bench">measured below</a>.`,
-      ledger: { h3: "What the {kb} KB is", total: "Total, gzip -9", note: "Computed from this build." },
-    },
-    jet: {
-      h2: "One click, zero component JavaScript.",
-      lead: "A live island keeps its state on the server. Press it.",
-      steps: [
-        { t: "Click", d: "A 2.0 KB runtime, no component code." },
-        { t: "WebSocket", d: "To the Rust server." },
-        { t: "Re-render", d: "Node renders the island." },
-        { t: "Patch", d: "HTML back down the socket." },
-        { t: "Morph", d: "Applied in place." },
-      ],
-      demo: {
-        like: "Like",
-        liked: "Liked",
-        label: "Like (a simulated Jetstream island)",
-        state: "Server state",
-        js: "JavaScript this demo uses",
-        jsVal: "0 bytes",
-        more: "How Jetstream works",
-        note: "Simulated in CSS, not to scale. Shown over the WebSocket of <code>nowaki dev</code> and <code>nowaki start</code>. The node, bun, deno, vercel and cloudflare adapters send each event as one POST instead, and static output renders the first HTML only.",
-      },
-    },
-    build: {
-      h2: "Write a route. Mark an island. Ship.",
-      more: "All features in the docs",
-      tiles: [
-        { t: "File-based routing", d: "Layouts, middleware, loaders, actions and API routes, one file each.", href: "/docs/guides/routing/" },
-        { t: "Islands, zero JS by default", d: "Pages render to HTML. Only the components you mark ship JavaScript.", href: "/docs/" },
-        { t: "A Rust toolchain", d: "oxc parses, bundles and hashes. Node renders with Preact, so npm packages work.", href: "/architecture/" },
-      ],
-      legend: ["HTML, 0 KB JS"],
-      flow: { render: "HTML", ship: "Client JavaScript is the island and its runtime. The rest of the page ships none." },
-    },
     compare: {
       h2: "Next to Next.js and Astro.",
       lead: "Where it differs, and where it doesn't.",
@@ -107,7 +44,7 @@ export const STRINGS = {
         jsTitle: "JavaScript on the home page, 1 to 10 Counter islands plus the theme toggle, gzip",
         perIsland: "per island",
         leader: "{leader} ships the least JavaScript at every size, and each island adds {a} KB there against {b} KB on Nowaki.",
-        usLeader: "Not counting its router, which loads only when a link is touched, Nowaki ships the least JavaScript at every size. Each island adds {b} KB on Nowaki against {a} KB on {rival}.",
+        usLeader: "Not counting its router, which loads only when a link is hovered, focused or touched, Nowaki ships the least JavaScript at every size. Each island adds {b} KB on Nowaki against {a} KB on {rival}.",
         table: "Show the numbers (ms)",
         tableCols: ["Framework", "Build, {p} pages", "Dev, {p} pages"],
         note: "Median of 10 runs after a discarded warm-up, one framework at a time, on {machine}, {date}. Jetstream, images, HMR and Web Vitals are not compared yet.",
@@ -127,17 +64,6 @@ export const STRINGS = {
         method: "How the servers were measured",
       },
     },
-    fit: {
-      h2: "Where it fits, and where it stands.",
-      roadmap: "Read the roadmap",
-      forTitle: "A good fit",
-      for: ["Pages that are mostly content and server data.", "Forms and auth without a client runtime everywhere."],
-      notTitle: "Not yet",
-      not: ["Apps where nearly everything is stateful.", "Production-critical work, until 1.0."],
-      soonTitle: "Road to 1.0",
-      soon: ["Release candidates on the npm next tag", "14 days with no API change", "Upgrade and migration guides", "The 1.0 performance targets, measured"],
-    },
-    close: { h2: "Start with one command.", docs: "Read the quickstart" },
     footer: {
       tagline: "A full-stack web framework on a Rust toolchain. Zero JS by default, installed with npm.",
       copyright: "MIT © 2026 Tettu0530",
@@ -146,62 +72,112 @@ export const STRINGS = {
     },
     copy: { copy: "copy", copied: "copied" },
     home: {
-      release: { label: "Latest release", name: "", summary: "the API freeze, the last release with breaking changes before 1.0. The 1.0 release candidate is on npm next." },
-      mapLabel: "A page as an island map: the sea is HTML with no JavaScript; Search hydrates on load, Comments when it scrolls into view; Likes is a Jetstream island whose events go to nowaki start and come back as HTML.",
-      server: "Rust front, Node renderer",
-      proofLead: "The copy buttons are the only code that runs when the page loads. The page router waits until you point at a link. Every animation on this page is CSS.",
-      later: "Page router, loaded when a link is hovered, focused or touched (not counted above)",
-      astro: "Coming from Astro? Read the migration guide",
+      h1: ["Calm pages.", "JavaScript only", "where you mark it."],
+      sub: "Nowaki is a full-stack web framework on a Rust toolchain: routes, loaders and actions like Next.js, islands like Astro. Pages arrive as HTML, and only the islands you mark bring code.",
+      quickstart: "Quickstart",
+      release: { label: "Latest release", text: "The API is frozen and the 1.0 release candidate is on npm next. No Rust to install.", notes: "Release notes" },
+      chart: {
+        label: "A surface weather chart where pressure is JavaScript: each closed isobar around the low is one kilobyte. At first it shows this page, a shallow low of {kb} KB; the options in the pressure chart box redraw it.",
+        mark: "L",
+        h2: "Pressure chart",
+        lead: "One isobar for every KB of JavaScript a page runs on first load, gzip.",
+        site: "This page",
+        note: "The five are the home page of one blog, {date}. Nowaki's router loads when a link is hovered, focused or touched, and isn't counted.",
+        method: "Method",
+        storm: "One blog, built with five frameworks. Each isobar is 1\u00a0KB of the JavaScript its home page runs on first load.",
+        stormNote: "Gzip. Nowaki's router loads when a link is hovered, focused or touched, and isn't counted.",
+      },
+      lands: {
+        h2: "HTML lands first. Code waits for its cue.",
+        lead: "Islands are in the first response as HTML, like the rest of the page. The directive you write decides when each one wakes up.",
+        more: "Islands and hydration",
+        what: "Part of the page",
+        cols: ["Response", "Load", "Idle", "In view"],
+        rows: [
+          { t: "The page", d: "Readable at once, with 0 KB of JavaScript" },
+          { t: "<Search client:load />", d: "Hydrates as soon as the page loads" },
+          { t: "<Chat client:idle />", d: "Hydrates when the browser is idle" },
+          { t: "<Comments client:visible />", d: "Hydrates when it scrolls into view" },
+          { t: "<Likes />", d: "A live island: the server keeps answering, and its component code never leaves" },
+        ],
+        key: ["HTML from the server", "JavaScript wakes in the browser", "Both, in standing exchange"],
+      },
+      weight: {
+        h3: "This page weighs {kb} KB",
+        lead: "Read from the build you are looking at. The copy button is the only island here; the charts, the switches and everything that moves are HTML and CSS. A page with no island, like every page of the docs, ships no JavaScript.",
+        total: "First load, gzip -9",
+        later: "Page router, when a link is hovered, focused or touched",
+        roles: {},
+      },
       jet: {
-        h2: "Live islands, zero component JS.",
-        lead: "With Jetstream, an island keeps its state on the server. A click goes up, Node renders the island again, and a {live}\u00a0KB runtime morphs the new HTML in place.",
-        lanes: [
-          { h: "Browser", s: "0 bytes of component JS" },
-          { h: "Rust front", s: "holds the WebSocket" },
-          { h: "Node renderer", s: "runs the handler" },
-        ],
-        caps: [
+        h2: "Live islands that keep their code at home",
+        lead: "With Jetstream, an island's state and handlers stay on the server. A click goes up, the island renders again, and a {live} KB runtime puts the new HTML in place.",
+        more: "How Jetstream works",
+        browser: "Browser",
+        browserD: "0 bytes of component code",
+        server: "Server",
+        serverD: "Runs the handler, renders the island",
+        like: "Like",
+        liked: "Liked",
+        press: "Like (a simulated live island)",
+        steps: [
           { t: "Click", d: "data-live=\"like\"" },
-          { t: "Up", d: "over the socket" },
+          { t: "Event", d: "goes up the socket" },
           { t: "Render", d: "new state, signed" },
-          { t: "Down", d: "an HTML patch" },
-          { t: "Morph", d: "in place" },
+          { t: "Patch", d: "comes back as HTML" },
+          { t: "Morph", d: "applied in place" },
         ],
-        note: "Simulated in CSS on this page. Press Like to send one event round the loop.",
+        note: "Simulated in CSS, slowed down so you can follow it.",
         points: [
-          { t: "Forms and inputs", d: "Submit, input and change events, with keyed rows that keep their elements." },
-          { t: "Rooms and live queries", d: "Tabs in a room share one state, and <code>publish()</code> pushes server changes." },
-          { t: "Every server target", d: "A WebSocket on <code>nowaki start</code>, one POST per event on the adapters." },
+          { t: "Forms and inputs", d: "Submit, input and change events. Rows with a key keep their elements." },
+          { t: "Rooms and live queries", d: "Every tab in a room shares one state, and <code>publish()</code> pushes a change from the server." },
+          { t: "Every server target", d: "A WebSocket on <code>nowaki start</code>, one POST per event on the deploy adapters." },
         ],
       },
       build: {
-        lead: "A Rust toolchain (oxc) parses, bundles and hashes; Preact renders on Node, so npm packages keep working. Every build reports the JavaScript each route ships.",
-        panes: ["Write a route", "Mark an island", "Ship"],
-        counter: "// Counter.tsx: hydrates in view",
-        likes: "// Likes.tsx: stays on the server",
+        h2: "Write a route, mark an island, ship",
+        lead: "oxc parses, bundles and hashes in Rust. Preact renders on Node, so npm packages keep working. Every build reports the JavaScript each route sends.",
+        more: "All features in the docs",
+        panes: ["Write a route", "Mark an island", "Or keep it on the server"],
+        counter: "// hydrates in the browser",
+        likes: "// runs on the server",
+        out: "What this example ships, gzip (0.20.0)",
+        live: "0 KB, live",
       },
       bench: {
-        h2: "Five frameworks, one blog.",
-        lead: "The same blog in each framework, with search, a sortable table, a server-validated form, an API route and a theme toggle on every page, built and served on one machine, one framework at a time.",
-        leads: "Nowaki is best on {n} of these {m}.",
-        leadsAll: "Nowaki is best on all {m}.",
+        h2: "Five frameworks, one blog",
+        lead: "Search, a sortable table, a validated form, an API route and a theme toggle on every page, built and served on one machine, one framework at a time.",
+        leads: "Nowaki is best on {n} of these {m}. JavaScript is counted without its router, which loads when a link is hovered, focused or touched.",
+        leadsAll: "Nowaki is best on all {m}, with its JavaScript counted without the router, which loads when a link is hovered, focused or touched.",
         leastJs: "{leader} ships the least JavaScript.",
-        jsNote: "The JavaScript figure leaves out Nowaki's router, which loads only when a link is touched.",
         tabs: ["Requests per second", "Static build", "Dev server", "JavaScript"],
         notes: [
           "A post page rendered on every request, each framework's own server in one Node process. Higher is better.",
           "Every page of a 1000-page blog written to HTML. Lower is better.",
           "From a cold start until the first page of the 1000-page blog returns. Lower is better.",
-          "Everything the browser runs when the home page loads, with one Counter island and the theme toggle every page carries, gzip. Nowaki's router loads only when a link is touched and is not counted. Lower is better.",
+          "Everything the browser runs when the home page loads, gzip: one Counter island and the theme toggle. Nowaki's router loads only when a link is hovered, focused or touched, and is not counted. Lower is better.",
         ],
-        fanout: "p95 for one change to reach 1000 live connections.",
-        ttfb: "time to first byte, p50. {other}: {them}\u00a0ms.",
-        memLeast: "at idle, the least of the five servers.",
-        mem: "at idle.",
+        fanout: "p95 for one change to reach 1000 live connections. A separate run on Nowaki 0.16.1.",
+        fanoutMore: "How it was measured",
+        ttfb: "time to first byte, p50. {other}: {them}\u00a0ms",
+        memLeast: "at idle, the least of the five servers",
+        mem: "at idle",
         src: "Medians on {machine}, {date}: 5 runs for the servers, 10 after a warm-up for builds and dev. Source: Tettu0530/nowaki benchmarks/compare at {commit}.",
-        more: "All benchmarks and the method",
+        more: "All benchmarks, including the ones Nowaki loses",
       },
-      fitLead: "A personal open-source project, MIT licensed. The API is frozen since 0.20, but until 1.0 use it for side projects and experiments, not production-critical work.",
+      outlook: {
+        h2: "The outlook, without spin",
+        lead: "A personal open-source project, MIT licensed. The API is frozen since 0.20. Until 1.0, use it for side projects and experiments, not production-critical work.",
+        rows: [
+          { sky: "clear", t: "Clear: a good fit", items: ["Pages that are mostly content and server data", "Forms and auth without a client runtime on every page"] },
+          { sky: "cloud", t: "Clearing: what 1.0 waits for", items: ["Release candidates on npm next, 14 days or more with no API change", "The rest of the docs and migration guides", "The 1.0 benchmark run"] },
+          { sky: "rain", t: "Rain: not yet", items: ["Apps where nearly everything is stateful", "Production-critical work, until 1.0"] },
+        ],
+        roadmap: "Read the roadmap",
+        astro: "Migrating from Astro",
+        next: "Migrating from Next.js",
+      },
+      close: { h2: "Start under a clear sky", lead: "One command, no Rust to install. A new page ships 0 KB until you mark an island.", mark: "H" },
     },
     benchPage: {
       title: "Benchmarks: five frameworks, measured · Nowaki",
@@ -230,75 +206,6 @@ export const STRINGS = {
     desc: "Nowaki（野分）は、Rust 製のツールチェーン（oxc）で動くフルスタック Web フレームワークです。ページはサーバーで HTML にレンダリングし、JavaScript を送るのは指定したアイランドだけです。Jetstream アイランドは、コンポーネントの JavaScript を一切送りません。npm でインストールでき、Rust は必要ありません。",
     ogTitle: "Nowaki | Rust 製ツールチェーンのフルスタック Web フレームワーク",
     nav: { docs: "ドキュメント", jetstream: "Jetstream", architecture: "アーキテクチャ", github: "GitHub", compare: "ベンチマーク", start: "はじめる", lang: "言語", menu: "メニュー" },
-    hero: {
-      latest: "最新リリース",
-      notes: "リリースノート（英語）",
-      h1a: "Full-stack like Next.js.",
-      h1b: "<em>Islands</em> like Astro.",
-      sub: "Nowaki は、ルート、loader、action をサーバーで実行し、ページを HTML で返すフルスタック Web フレームワークです。ブラウザに JavaScript を送るのは、指定したアイランドだけです。Jetstream アイランドなら、コンポーネントの JavaScript も送りません。",
-      note: "npm でインストールでき、Rust は必要ありません。API は 0.20 で凍結し、1.0 に向けて準備を進めています。",
-      docs: "クイックスタート（英語）",
-      key: ["HTML（JS 0 KB）", "アイランド（ハイドレーション）", "Jetstream アイランド（サーバーで更新）", "模式図"],
-    },
-    release: {
-      h2: "このリリースの新機能",
-      items: [
-        { title: "レンダリングが約4倍高速に", body: "これまで本番サーバーは、リクエストのたびにルートのモジュールを読み込み直していました。読み込みを最初の1回だけにしたことで、<code>nowaki start</code> と Node アダプターのスループットが約4倍になりました。" },
-        { title: "ルートごとの JS バジェット", body: "ビルドのたびに、各ルートが最初に読み込む JS の量を表示します。<code>export const budget = { js: 12 }</code> と書くと、12 KB を超えたときにビルドが失敗します。<code>{ js: 0 }</code> なら、JS をまったく送らないことを保証できます。" },
-        { title: "コーディングエージェント向けの MCP", body: "<code>nowaki dev</code> の実行中は、Claude Code などのエージェントが MCP でルート、モジュールグラフ、直近のエラー、設定を読み取れます。受け付けるのはローカルマシンからのリクエストだけです。" },
-        { title: "配信の高速化", body: "アセットを br と gzip で事前に圧縮し、ETag を付けて配信します（変更がなければ 304）。ISR のページは最初のリクエストからキャッシュし、ストリーミングのレスポンスはバッファせずにそのまま流します。<code>streaming = \"early\"</code> を指定すると、loader の実行を待たずにシェルを送ります。" },
-        { title: "Jetstream の仕上げ", body: "古くなったページは自動で再読み込みし、最新の状態を取得します。rooms は <code>nowaki start</code> を再起動しても保持されます。publish 時のレンダリングは1回だけ行い、結果を共有できるすべての接続に配ります。" },
-        { title: "JS が不要なアイランドを検出", body: "<code>nowaki build</code> が、Jetstream アイランドに置き換えられるクライアントアイランドや、アイランドにする必要のないコンポーネントを指摘します。" },
-      ],
-    },
-    proof: {
-      h2: "このページの JavaScript は {kb} KB",
-      lead: "このページで実行されるのは、2つのコピーボタンのコードだけです。動いて見える部分は、すべて CSS で実装しています。",
-      groups: ["このサイト（gzip 圧縮後）"],
-      bars: [
-        { label: "このページ", value: "{kb} KB", group: 0 },
-        { label: "アイランドのないページ", value: "0 KB", group: 0 },
-      ],
-      note: `Astro、SvelteKit、Next.js、Nuxt と同じアプリで比較した結果は、<a class="tlink" href="#bench">下にまとめています</a>。`,
-      ledger: {
-        h3: "{kb} KB の内訳",
-        total: "合計（gzip -9）",
-        note: "このサイトのビルド結果から算出しています。",
-        roles: { "Island runtime": "アイランドランタイム", "Router core": "ルーターコア", "Page router": "ページルーター", "Preact": "Preact", "Preact hooks": "Preact hooks", "JSX runtime": "JSX ランタイム", "CopyCommand island": "コピーボタンのアイランド" },
-      },
-    },
-    jet: {
-      h2: "コンポーネントの JS なしで動くアイランド",
-      lead: "Jetstream アイランドは、状態をサーバー側で持ちます。ボタンを押して試してみてください。",
-      steps: [
-        { t: "クリック", d: "ブラウザで動くのは 2.0 KB のランタイムだけ" },
-        { t: "WebSocket", d: "Rust サーバーへ送信" },
-        { t: "再レンダリング", d: "Node がアイランドをレンダリング" },
-        { t: "パッチ", d: "新しい HTML をソケットで返送" },
-        { t: "反映", d: "DOM をその場で更新" },
-      ],
-      demo: {
-        like: "いいね",
-        liked: "いいね済み",
-        label: "いいね（Jetstream アイランドのシミュレーション）",
-        state: "サーバーの状態",
-        js: "このデモで使う JavaScript",
-        jsVal: "0 バイト",
-        more: "Jetstream の仕組み",
-        note: "このデモは CSS で再現したもので、時間の比率は実際とは異なります。図は <code>nowaki dev</code> と <code>nowaki start</code> で WebSocket を使う場合です。node、bun、deno、vercel、cloudflare の各アダプターでは、イベントごとに POST を1回送ります。静的出力では、アイランドは最初の HTML のまま動きません。",
-      },
-    },
-    build: {
-      h2: "ルートを書いてから​公開するまで",
-      more: "すべての機能を見る（英語）",
-      tiles: [
-        { t: "ファイルベースのルーティング", d: "レイアウト、ミドルウェア、loader、action、API ルートを、それぞれ1つのファイルで定義します。", href: "/docs/guides/routing/" },
-        { t: "デフォルトで JS ゼロ", d: "ページは HTML で返し、JavaScript を送るのは指定したコンポーネントだけです。", href: "/docs/" },
-        { t: "Rust 製のツールチェーン", d: "パース、バンドル、ハッシュ化は oxc が担当します。レンダリングは Node 上の Preact で行うので、npm パッケージがそのまま使えます。", href: "/ja/architecture/" },
-      ],
-      legend: ["HTML（JS 0 KB）"],
-      flow: { render: "HTML", ship: "クライアントに送る JavaScript は、アイランドとそのランタイムだけです。ページのほかの部分には JavaScript を送りません。" },
-    },
     compare: {
       h2: "Next.js、Astro との比較",
       lead: "異なる点と、共通する点をまとめました。",
@@ -347,17 +254,6 @@ export const STRINGS = {
         method: "サーバーの計測方法（英語）",
       },
     },
-    fit: {
-      h2: "向いている用途と現状",
-      roadmap: "ロードマップ（英語）",
-      forTitle: "向いている用途",
-      for: ["コンテンツとサーバーのデータが中心のページ", "全ページにクライアントのランタイムを載せずに済むフォームや認証"],
-      notTitle: "まだ向いていない用途",
-      not: ["ほぼすべての画面が状態を持つアプリ", "本番環境のミッションクリティカルな用途（1.0 まで）"],
-      soonTitle: "1.0 までの流れ",
-      soon: ["npm の next タグで 1.0 のリリース候補を公開", "API が変わらないまま 14 日以上", "アップグレードと移行のガイド", "1.0 の性能目標の計測"],
-    },
-    close: { h2: "コマンド1つで<wbr>はじめる", docs: "クイックスタート（英語）" },
     footer: {
       tagline: "Rust 製ツールチェーンのフルスタック Web フレームワーク。デフォルトで JS ゼロ、npm でインストールできます。",
       copyright: "MIT © 2026 Tettu0530",
@@ -366,62 +262,112 @@ export const STRINGS = {
     },
     copy: { copy: "コピー", copied: "コピーしました" },
     home: {
-      release: { label: "最新リリース", name: "", summary: "公開 API を凍結しました。1.0 の前で、破壊的変更を含む最後のリリースです。1.0 のリリース候補は npm の next タグで公開しています。" },
-      mapLabel: "ページをアイランドの地図として描いた図。海の部分は JavaScript のない HTML です。Search は読み込み時に、Comments は画面に入ったときにハイドレートします。Likes は Jetstream アイランドで、イベントは nowaki start に送られ、HTML になって戻ってきます。",
-      server: "Rust フロントと Node レンダラー",
-      proofLead: "ページを読み込んだときに実行されるのは、コピーボタンのコードだけです。ページルーターは、リンクにカーソルを合わせたときなどに読み込みます。ページ上のアニメーションは、すべて CSS で実装しています。",
-      later: "ページルーター（リンクへのホバー、フォーカス、タップで読み込み。上の合計には含めません）",
-      astro: "Astro からの移行ガイド（英語）",
-      jet: {
-        h2: "コンポーネントの JS なしで動くアイランド",
-        lead: "Jetstream アイランドは、状態をサーバーで持ちます。クリックがサーバーに届くと Node がアイランドを再レンダリングし、{live}\u00a0KB のランタイムが新しい HTML をその場で反映します。",
-        lanes: [
-          { h: "ブラウザ", s: "コンポーネントの JS は 0 バイト" },
-          { h: "Rust フロント", s: "WebSocket を保持" },
-          { h: "Node レンダラー", s: "handler を実行" },
+      h1: ["Calm pages.", "JavaScript only", "where you mark it."],
+      sub: "Nowaki は、Rust 製のツールチェーンで動くフルスタック Web フレームワークです。ルート、loader、action をサーバーで実行し、ページを HTML で返します。ブラウザに JavaScript を送るのは、指定したアイランドだけです。",
+      quickstart: "クイックスタート（英語）",
+      release: { label: "最新リリース", text: "API は凍結済みで、1.0 のリリース候補を npm の next タグで公開しています。Rust のインストールは不要です。", notes: "リリースノート（英語）" },
+      chart: {
+        label: "JavaScript の量を気圧に見立てた地上天気図。低気圧を囲む等圧線は、1本が 1 KB です。最初はこのページを {kb} KB の浅い低気圧として描いています。「JavaScript の天気図」の選択肢で描き直せます。",
+        mark: "低",
+        h2: "JavaScript の天気図",
+        lead: "等圧線は1本で 1 KB。ページが最初に実行する JavaScript の量（gzip 圧縮後）を表します。",
+        site: "このページ",
+        note: "5つの値は、同じブログのトップページで計測しました（{date}）。Nowaki のルーターはリンクに触れたときに読み込むため、含めていません。",
+        method: "計測方法",
+        storm: "同じブログを<wbr>5つの<wbr>フレームワークで<wbr>作りました。<wbr>等圧線1本が、<wbr>トップページで<wbr>最初に<wbr>実行する JavaScript の 1\u00a0KB です。",
+        stormNote: "gzip 圧縮後の値です。<wbr>Nowaki のルーターは<wbr>リンクに<wbr>触れたときに<wbr>読み込むため、<wbr>含めていません。",
+      },
+      lands: {
+        h2: "HTML が先に届き、<wbr>コードは必要になってから動く",
+        lead: "アイランドも、ページのほかの部分と同じように最初のレスポンスに HTML で含まれます。いつ動き始めるかは、ディレクティブで指定します。",
+        more: "アイランドとハイドレーション（英語）",
+        what: "ページの部品",
+        cols: ["応答", "読み込み", "アイドル", "表示"],
+        rows: [
+          { t: "ページ本体", d: "JavaScript 0 KB で、すぐに読める" },
+          { t: "<Search client:load />", d: "ページの読み込み後、すぐにハイドレート" },
+          { t: "<Chat client:idle />", d: "ブラウザがアイドル状態になったらハイドレート" },
+          { t: "<Comments client:visible />", d: "画面に入ったらハイドレート" },
+          { t: "<Likes />", d: "Jetstream アイランド。サーバーが応答を続け、コンポーネントのコードは送らない" },
         ],
-        caps: [
+        key: ["サーバーから届く HTML", "ブラウザで動き始める JavaScript", "サーバーとブラウザのやり取りが続く"],
+      },
+      weight: {
+        h3: "このページの JavaScript は {kb} KB",
+        lead: "いま表示しているビルドから算出した値です。アイランドはコピーボタンだけで、天気図も切り替えもアニメーションも、HTML と CSS だけで動いています。ドキュメントの各ページのようにアイランドのないページは、JavaScript を送りません。",
+        total: "最初の読み込み（gzip -9）",
+        later: "ページルーター（リンクへのホバー、フォーカス、タップで読み込み）",
+        roles: { "Island runtime": "アイランドランタイム", "Router core": "ルーターコア", "Page router": "ページルーター", "Preact": "Preact", "Preact hooks": "Preact hooks", "JSX runtime": "JSX ランタイム", "CopyCommand island": "コピーボタンのアイランド" },
+      },
+      jet: {
+        h2: "コンポーネントのコードを<wbr>送らないアイランド",
+        lead: "Jetstream アイランドは、状態と handler をサーバーに置きます。クリックがサーバーに届くとアイランドを再レンダリングし、{live} KB のランタイムが新しい HTML をその場で反映します。",
+        more: "Jetstream の仕組み",
+        browser: "ブラウザ",
+        browserD: "コンポーネントのコードは 0 バイト",
+        server: "サーバー",
+        serverD: "handler を実行し、アイランドをレンダリング",
+        like: "いいね",
+        liked: "いいね済み",
+        press: "いいね（Jetstream アイランドのシミュレーション）",
+        steps: [
           { t: "クリック", d: "data-live=\"like\"" },
-          { t: "送信", d: "ソケット経由" },
+          { t: "イベント", d: "ソケットで送信" },
           { t: "レンダリング", d: "新しい状態に署名" },
-          { t: "返送", d: "HTML のパッチ" },
+          { t: "パッチ", d: "HTML で返送" },
           { t: "反映", d: "その場で更新" },
         ],
-        note: "このデモは CSS で再現したものです。「いいね」を押すと、イベントが1往復します。",
+        note: "CSS によるシミュレーションです。流れを追えるように、実際より遅くしています。",
         points: [
-          { t: "フォームと入力", d: "submit、input、change のイベントに対応し、キー付きの行は要素を保ったまま更新されます。" },
-          { t: "rooms と live query", d: "同じ room のタブは1つの状態を共有し、<code>publish()</code> でサーバー側の変更を届けます。" },
-          { t: "すべてのサーバー環境", d: "<code>nowaki start</code> では WebSocket、各アダプターではイベントごとに POST を1回送ります。" },
+          { t: "フォームと入力", d: "submit、input、change のイベントに対応しています。キー付きの行は、要素を保ったまま更新されます。" },
+          { t: "rooms と live query", d: "同じ room のタブは1つの状態を共有します。サーバー側の変更は <code>publish()</code> で届けます。" },
+          { t: "すべてのサーバー環境", d: "<code>nowaki start</code> では WebSocket を使い、デプロイ用のアダプターではイベントごとに POST を1回送ります。" },
         ],
       },
       build: {
-        lead: "パース、バンドル、ハッシュ化は Rust 製のツールチェーン（oxc）が担当します。レンダリングは Node 上の Preact で行うので、npm パッケージがそのまま使えます。ビルドのたびに、各ルートが送る JavaScript の量も表示します。",
-        panes: ["ルートを書く", "アイランドを指定する", "デプロイする"],
-        counter: "// Counter.tsx：画面に入ったらハイドレート",
-        likes: "// Likes.tsx：サーバーで動作",
+        h2: "ルートを書いてから<wbr>公開するまで",
+        lead: "パース、バンドル、ハッシュ化は Rust 製の oxc が担当します。レンダリングは Node 上の Preact で行うので、npm パッケージがそのまま使えます。ビルドのたびに、各ルートが送る JavaScript の量も表示します。",
+        more: "すべての機能を見る（英語）",
+        panes: ["ルートを書く", "アイランドを指定する", "サーバーで動かす"],
+        counter: "// ブラウザでハイドレート",
+        likes: "// サーバーで動作",
+        out: "この例で送られる JavaScript（gzip 圧縮後、0.20.0）",
+        live: "0 KB（live）",
       },
       bench: {
         h2: "5つのフレームワークを<wbr>同じブログで比較",
-        lead: "検索、並べ替えできる表、サーバーで検証するフォーム、API ルート、全ページ共通のテーマ切り替えを備えた同じブログを各フレームワークで作り、1台のマシンで1つずつビルドして動かしました。",
-        leads: "Nowaki は {m} 項目のうち {n} 項目で最も良い値でした。",
-        leadsAll: "Nowaki はすべての項目で最も良い値でした。",
+        lead: "検索、並べ替えできる表、サーバーで検証するフォーム、API ルート、全ページ共通のテーマ切り替えを備えた同じブログを作り、1台のマシンで1つずつビルドして動かしました。",
+        leads: "Nowaki は {m} 項目のうち {n} 項目で最も良い値でした。JavaScript の量には、リンクに触れたときに読み込むルーターを含めていません。",
+        leadsAll: "Nowaki はすべての項目で最も良い値でした。ただし JavaScript の量には、リンクに触れたときに読み込むルーターを含めていません。",
         leastJs: "JavaScript の量は {leader} が最も少なくなっています。",
-        jsNote: "JavaScript の量には、リンクに触れたときに読み込む Nowaki のルーターを含めていません。",
         tabs: ["1秒あたりのリクエスト数", "静的ビルド", "dev サーバー", "JavaScript の量"],
         notes: [
           "記事ページを毎回レンダリングした場合の値です。各フレームワーク標準のサーバーを、Node のプロセス1つで動かしています。多いほど優れています。",
           "1000ページのブログの全ページを HTML に出力するまでの時間です。短いほど優れています。",
           "コールドスタートから、1000ページのブログの最初のページを返すまでの時間です。短いほど優れています。",
-          "Counter のアイランド1つと、全ページ共通のテーマ切り替えのアイランドがあるトップページを開いたときに、ブラウザが実行する JavaScript の合計です（gzip 圧縮後）。Nowaki のルーターはリンクに触れたときに読み込むため、含めていません。少ないほど優れています。",
+          "Counter のアイランド1つとテーマ切り替えがあるトップページで、ブラウザが実行する JavaScript の合計です（gzip 圧縮後）。Nowaki のルーターはリンクに触れたときに読み込むため、含めていません。少ないほど優れています。",
         ],
-        fanout: "1つの変更が1000本の接続に届くまでの時間（p95）。",
-        ttfb: "記事ページの TTFB（p50）。{other} は {them}\u00a0ms。",
-        memLeast: "待機時のメモリ使用量。5つのサーバーの中で最も少ない値です。",
-        mem: "待機時のメモリ使用量。",
+        fanout: "1つの変更が1000本の接続に届くまでの時間（p95）。Nowaki 0.16.1 での別の計測です。",
+        fanoutMore: "計測の条件",
+        ttfb: "記事ページの TTFB（p50）。{other} は {them}\u00a0ms",
+        memLeast: "待機時のメモリ使用量。5つのサーバーの中で最少",
+        mem: "待機時のメモリ使用量",
         src: "{machine} で計測した中央値です（{date}）。サーバーは5回、ビルドと dev はウォームアップを除く10回計測しました。出典：Tettu0530/nowaki の benchmarks/compare（{commit}）。",
-        more: "すべてのベンチマークと計測方法",
+        more: "Nowaki が負けた項目も含む、すべてのベンチマーク",
       },
-      fitLead: "Tettu0530 による個人の OSS で、MIT ライセンスです。API は 0.20 で凍結しましたが、1.0 までは本番環境の重要な用途ではなく、個人のプロジェクトや検証に使ってください。",
+      outlook: {
+        h2: "向いている用途と現状",
+        lead: "Tettu0530 による個人の OSS で、MIT ライセンスです。API は 0.20 で凍結しました。1.0 までは本番環境の重要な用途ではなく、個人のプロジェクトや検証に使ってください。",
+        rows: [
+          { sky: "clear", t: "快晴：向いている用途", items: ["コンテンツとサーバーのデータが中心のページ", "全ページにクライアントのランタイムを載せずに済むフォームや認証"] },
+          { sky: "cloud", t: "くもり：1.0 までに残っていること", items: ["リリース候補（npm の next タグ）を、API の変更なしで14日以上公開", "ドキュメントと移行ガイドの完成", "1.0 のベンチマーク計測"] },
+          { sky: "rain", t: "雨：まだ向いていない用途", items: ["ほぼすべての画面が状態を持つアプリ", "本番環境のミッションクリティカルな用途（1.0 まで）"] },
+        ],
+        roadmap: "ロードマップ（英語）",
+        astro: "Astro からの移行ガイド（英語）",
+        next: "Next.js からの移行ガイド（英語）",
+      },
+      close: { h2: "コマンド1つで<wbr>はじめる", lead: "Rust のインストールは不要です。新しいページの JavaScript は、アイランドを指定するまで 0 KB です。", mark: "高" },
     },
     benchPage: {
       title: "ベンチマーク · Nowaki",
@@ -451,11 +397,15 @@ export function headFor(locale: Locale): string {
   const url = locale === "ja" ? "https://nowaki.dev/ja/" : "https://nowaki.dev/";
   return `
 <meta name="description" content="${s.desc}" />
-<meta name="theme-color" content="#0b0d10" />
+${THEME_COLOR}
 ${FAVICON}
 <meta property="og:type" content="website" />
 <meta property="og:title" content="${s.ogTitle}" />
 <meta property="og:description" content="${s.desc}" />
+<meta property="og:image" content="https://nowaki.dev/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Calm pages. JavaScript only where you mark it. A weather chart with a low marked in KB of JavaScript." />
 <meta property="og:locale" content="${locale === "ja" ? "ja_JP" : "en_US"}" />
 <meta property="og:url" content="${url}" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -463,7 +413,7 @@ ${FAVICON}
 <link rel="alternate" hreflang="ja" href="https://nowaki.dev/ja/" />
 <link rel="alternate" hreflang="x-default" href="https://nowaki.dev/" />
 ${FONT_PRELOADS}
-<style>${BASE_CSS}${LANDING_CSS}${HOME_CSS}</style>`;
+<style>${BASE_CSS}${HOME_CSS}</style>`;
 }
 
 /** <head> for an explainer page: /<slug>/ in English, /ja/<slug>/ in Japanese. */
@@ -472,11 +422,15 @@ export function explainerHead(locale: Locale, slug: string, title: string, desc:
   const ja = `https://nowaki.dev/ja/${slug}/`;
   return `
 <meta name="description" content="${desc}" />
-<meta name="theme-color" content="#0b0d10" />
+${THEME_COLOR}
 ${FAVICON}
 <meta property="og:type" content="article" />
 <meta property="og:title" content="${title}" />
 <meta property="og:description" content="${desc}" />
+<meta property="og:image" content="https://nowaki.dev/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Calm pages. JavaScript only where you mark it. A weather chart with a low marked in KB of JavaScript." />
 <meta property="og:locale" content="${locale === "ja" ? "ja_JP" : "en_US"}" />
 <meta property="og:url" content="${locale === "ja" ? ja : en}" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -484,5 +438,5 @@ ${FAVICON}
 <link rel="alternate" hreflang="ja" href="${ja}" />
 <link rel="alternate" hreflang="x-default" href="${en}" />
 ${FONT_PRELOADS}
-<style>${BASE_CSS}${LANDING_CSS}${EXPLAINER_CSS}</style>`;
+<style>${BASE_CSS}${PAGE_CSS}</style>`;
 }

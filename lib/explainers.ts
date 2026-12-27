@@ -1,9 +1,9 @@
 // Copy for the explainer pages (/jetstream, /architecture, and /ja/ versions).
 // Every statement is true of Nowaki 0.16.0 (checked against the v0.16.0 tag of
-// Tettu0530/nowaki, its CHANGELOG, ROADMAP and SECURITY.md). Measured values: live.js 2051 B
-// gzip from a 0.16.0 server build of a page with one live island; {devMs} comes from benchmarks/results/summary.json.
+// Tettu0530/nowaki, its CHANGELOG, ROADMAP and SECURITY.md). Measured values: live.js 2181 B
+// gzip -9 from a 0.20.0 server build of a page with one live island; {devMs} comes from benchmarks/results/summary.json.
 
-export const LIVE_JS_KB = "2.0";
+export const LIVE_JS_KB = "2.1";
 
 export const JETSTREAM = {
   en: {
@@ -72,10 +72,10 @@ export const JETSTREAM = {
       h2: "What reaches the browser.",
       stats: [
         { v: "0 bytes", d: "of the island's component code. A live island gets no client chunk at all." },
-        { v: "{live} KB", d: "gzip: live.js in 0.16.0, the whole runtime. It loads only on pages that have a live island." },
+        { v: "{live} KB", d: "gzip: live.js in 0.20.0, the whole runtime. It loads only on pages that have a live island." },
         { v: "1 socket", d: "per page under nowaki dev and nowaki start, events up and HTML down. On the adapters each event is one POST. The rest of the page is plain server-rendered HTML." },
       ],
-      note: "Measured from a 0.16.0 server build of a page with one live island.",
+      note: "Measured from a 0.20.0 server build of a page with one live island.",
     },
     state: {
       h2: "State stays on the server, signed.",
@@ -187,10 +187,10 @@ export const JETSTREAM = {
       h2: "ブラウザに届くもの",
       stats: [
         { v: "0 バイト", d: "アイランドのコンポーネントのコードは届きません。Jetstream アイランドには、クライアント用のチャンク自体がありません。" },
-        { v: "{live} KB", d: "gzip 圧縮後の live.js（0.16.0）。ランタイムはこれだけで、Jetstream アイランドのあるページでのみ読み込みます。" },
+        { v: "{live} KB", d: "gzip 圧縮後の live.js（0.20.0）。ランタイムはこれだけで、Jetstream アイランドのあるページでのみ読み込みます。" },
         { v: "接続1本", d: "nowaki dev と nowaki start では、1ページにつき1本の WebSocket でイベントを送り、HTML を受け取ります。アダプターでは、イベントごとに POST を1回送ります。ページのほかの部分は、サーバーでレンダリングした通常の HTML です。" },
       ],
-      note: "Jetstream アイランドを1つ置いたページを、0.16.0 のサーバー向けビルドで計測しました。",
+      note: "Jetstream アイランドを1つ置いたページを、0.20.0 のサーバー向けビルドで計測しました。",
     },
     state: {
       h2: "署名付きの状態を<wbr>サーバーで管理",
