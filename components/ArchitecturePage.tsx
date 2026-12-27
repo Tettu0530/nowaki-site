@@ -12,7 +12,7 @@ export default function ArchitecturePage({ locale }: { locale: Locale }) {
   const fill = (rows: readonly { t: string; d: string }[]) => rows.map((r) => ({ t: r.t.replace("{devMs}", devMs), d: r.d.replace("{devMs}", devMs) }));
   return (
     <Page locale={locale} page="architecture" slug="architecture">
-      <Opener h1={s.h1} lead={s.lead} docs={{ href: "/docs/", label: s.ctaDocs }} other={{ href: `${base}jetstream/`, label: s.ctaOther }} />
+      <Opener locale={locale} seed="architecture" front="cold" h1={s.h1} lead={s.lead} docs={{ href: "/docs/", label: s.ctaDocs }} other={{ href: `${base}jetstream/`, label: s.ctaOther }} />
 
       <Sec id="system-h" h2={s.system.h2} lead={s.system.lead}>
         <div class="sys">
@@ -43,7 +43,7 @@ export default function ArchitecturePage({ locale }: { locale: Locale }) {
         <ol class="pipe">
           {s.build.steps.map((st, i) => (
             <li>
-              <span class="pipe__n">{String(i + 1).padStart(2, "0")}</span>
+              <span class="pipe__n">{i + 1}</span>
               <h3>{st.t}</h3>
               <p>{st.d}</p>
             </li>
@@ -79,7 +79,7 @@ export default function ArchitecturePage({ locale }: { locale: Locale }) {
         <Table label={s.deploy.h2} cols={s.deploy.cols} rows={s.deploy.rows.map((r) => [{ v: r.k }, { v: r.o }, { v: r.j, ok: "ok" in r && r.ok }])} />
       </Sec>
 
-      <Close h2={s.close.h2} docs={{ href: GH, label: "GitHub" }} />
+      <Close locale={locale} h2={s.close.h2} docs={{ href: GH, label: "GitHub" }} />
     </Page>
   );
 }

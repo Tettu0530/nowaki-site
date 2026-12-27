@@ -1,132 +1,123 @@
-// Docs styles: a running-head technical manual on the shared base (DESIGN.md).
-// Zero client JS: the chapter opener's dot lattice is a CSS background image.
-import { BASE_CSS, FAVICON, FONT_PRELOADS } from "./landing-style.ts";
-const H = 190;
-// The opener's sea: the landing's 24px dot lattice as a static pattern (no motion in the docs).
-const opener =
-  `<svg xmlns='http://www.w3.org/2000/svg' width='1600' height='${H}'>` +
-  `<defs><pattern id='d' width='24' height='24' patternUnits='userSpaceOnUse'><circle cx='12' cy='12' r='1.15' fill='#eceef1' fill-opacity='.22'/></pattern></defs>` +
-  `<rect width='1600' height='${H}' fill='url(#d)'/></svg>`;
-const OPENER_URL = `url("data:image/svg+xml,${encodeURIComponent(opener)}")`;
+// Docs styles on the shared base (DESIGN.md): the chart is the frame (nav, masthead), the page is
+// plain paper. Zero client JS.
+import { BASE_CSS, FAVICON, FONT_PRELOADS, THEME_COLOR } from "./style.ts";
 
 const DOCS_CSS = `
-.docs{display:grid;grid-template-columns:calc(var(--gutter) + 236px) minmax(0,1fr);max-width:calc(var(--wrap) + 2 * var(--gutter));margin-inline:auto}
-.side{position:sticky;top:61px;align-self:start;height:calc(100vh - 61px);overflow:auto;padding:28px 20px 32px var(--gutter);border-right:1px solid var(--line);font-size:.92rem}
-.chapters{list-style:none;margin:0;padding:0}
-.chapters a{display:grid;grid-template-columns:26px 1fr;gap:6px;padding:7px 0;color:var(--muted);transition:color .2s}
-.chapters a:hover{color:var(--fg)}
-.chapters i{font:400 .78rem/1.9 var(--mono);font-style:normal;font-variant-numeric:tabular-nums}
-.chapters a[aria-current]{color:var(--fg)}
-.chapters a[aria-current] i{color:var(--susuki)}
-.chapters__group + .chapters__group{margin-top:20px}
-.chapters__title{margin:0 0 4px;font:500 .78rem var(--sans);color:var(--fg)}
-.chapters .mono{font:400 .82rem/1.9 var(--mono);overflow-wrap:anywhere}
-.side__ext{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px;font-size:.86rem}
-.side__ext a{color:var(--muted)}.side__ext a:hover{color:var(--fg)}
-.side details{display:none}
+.docs{--pad:clamp(20px,4vw,64px);display:grid;grid-template-columns:calc(var(--gutter) + 248px) minmax(0,1fr)}
+.nav{border-bottom:2px solid var(--ink)}
+.side{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:26px 18px 40px var(--gutter);border-right:1px solid var(--rule);font-size:.98rem;line-height:1.35;scrollbar-width:thin}
+.chapters{margin:0 0 22px}
+.chapters__title{margin:0 0 6px;padding-bottom:6px;border-bottom:2px solid var(--ink);color:var(--ink);font:700 1.1rem/1.2 var(--display)}
+.chapters a{display:block;padding:6px 10px;margin-left:-10px;color:var(--body);overflow-wrap:anywhere}
+.chapters a:hover{background:var(--sea-pale);color:var(--ink)}
+.chapters a[aria-current]{background:var(--sea);color:var(--ink);font-weight:600}
+.chapters .mono{font:500 .88rem/1.45 var(--mono)}
+.side__ext{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.94rem}
+.side > details{display:none}
 
-.doc{min-width:0;position:relative}
-.run{height:40px;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:0 clamp(20px,4vw,72px);border-bottom:1px solid var(--line);font-size:.84rem;color:var(--muted);white-space:nowrap;overflow:hidden}
-.run b{color:var(--fg);font-weight:500}
-.run a{display:inline-flex;align-items:center;gap:8px;color:var(--muted);overflow:hidden}.run a:hover{color:var(--fg)}
-.run a span{overflow:hidden;text-overflow:ellipsis}
-.run i{font-style:normal;font-family:var(--mono);color:var(--susuki)}
+.doc{min-width:0}
+.mast{position:relative;isolation:isolate;overflow:hidden;min-height:250px;padding:26px var(--gutter) 34px var(--pad);background:var(--sea);display:flex;flex-direction:column}
+.mast .sea{position:absolute;inset:0;z-index:-1;width:100%;height:100%}
+.mast text{font:700 60px var(--display);fill:var(--cold);paint-order:stroke;stroke:var(--sea);stroke-width:10}
+.mast text + text{font-size:22px;fill:var(--ink)}
+.crumb{display:flex;gap:10px;color:var(--ink);font-weight:500;margin-bottom:auto;padding-bottom:40px}
+.crumb a{text-decoration:underline;text-decoration-color:var(--cold);text-underline-offset:.25em}
+.crumb span::before{content:"/";margin-right:10px;color:var(--muted)}
+.mast h1{max-width:15em;font-size:clamp(2.3rem,1.5rem + 2.4vw,3.7rem);line-height:1.02}
+.mast h1 code{font-size:.8em;font-weight:600;letter-spacing:-.03em;overflow-wrap:anywhere}
+.mast :is(h1,.mast__lead,.crumb){paint-order:stroke fill;-webkit-text-stroke:8px var(--sea)}
+.mast__lead{margin-top:14px;max-width:42em;color:var(--ink);font-size:1.05rem;line-height:1.5}
+.mast__lead a{text-decoration:underline;text-decoration-color:var(--cold);text-underline-offset:.25em}
 
-/* The opener: the dot lattice sits right of the title column and fades out before
-   the text and above the rule, and the chapter numeral is framed like an island. */
-.doc__num{position:absolute;top:84px;right:calc(clamp(20px,4vw,72px) + 21px);font:400 8.5rem/.86 var(--serif);letter-spacing:-.03em;color:var(--susuki);font-variant-numeric:lining-nums;pointer-events:none}
-.doc__num::before{content:"";position:absolute;inset:-12px -16px -10px;border:1px solid rgb(216 191 134 / .3);border-radius:8px}
-.doc__num::after{--k:linear-gradient(var(--susuki),var(--susuki));content:"";position:absolute;inset:-17px -21px -15px;background:var(--k) 0 0/10px 1px,var(--k) 0 0/1px 10px,var(--k) 100% 0/10px 1px,var(--k) 100% 0/1px 10px,var(--k) 0 100%/10px 1px,var(--k) 0 100%/1px 10px,var(--k) 100% 100%/10px 1px,var(--k) 100% 100%/1px 10px;background-repeat:no-repeat}
-.doc__body{padding:0 clamp(20px,4vw,72px) 96px;background:
-  linear-gradient(90deg,var(--ground) 0 52%,rgb(11 13 16 / 0) 74%) top left / 100% ${H}px no-repeat,
-  linear-gradient(180deg,rgb(11 13 16 / 0) 45%,var(--ground)) top left / 100% ${H}px no-repeat,
-  ${OPENER_URL} top right / 1600px ${H}px no-repeat;
-  background-origin:content-box;background-clip:content-box}
-.doc__body > h1:first-child{padding-top:52px;font:400 clamp(2.2rem,1.6rem + 1.6vw,3.1rem)/1.06 var(--serif);letter-spacing:-.03em;max-width:24ch}
-/* The lead's rule runs the full width of the doc, closing the opener band. */
-.doc__body > h1:first-child + .lead{margin-top:14px;padding-bottom:30px;border-bottom:1px solid var(--line);margin-bottom:8px;max-width:none;padding-right:max(0px,calc(100% - 54ch));font-size:1.08rem;color:var(--body)}
-.doc__body h2{margin:56px 0 14px;font:400 clamp(1.5rem,1.25rem + .8vw,1.9rem)/1.2 var(--serif);letter-spacing:-.02em;scroll-margin-top:80px}
-.doc__body h3{margin:32px 0 10px;font:500 1.04rem var(--sans)}
-.doc__body p,.doc__body li{max-width:56ch}
-.doc__body li{text-wrap:pretty}
-.doc__body p{margin:0 0 16px}
-.doc__body ul,.doc__body ol{margin:0 0 18px;padding-left:1.2rem}
-.doc__body li{margin:6px 0}
-.doc__body li::marker{color:var(--muted)}
-.doc__body a:not(.btn){color:var(--fg);text-decoration:underline;text-decoration-color:var(--susuki);text-underline-offset:.25em;text-decoration-thickness:1px}
-.doc__body a:not(.btn):hover{text-decoration-color:var(--fg)}
-.doc__body strong{color:var(--fg);font-weight:600}
-.doc__body .plate{margin:20px 0 24px;max-width:min(100%,58rem);background:#0e1115;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.plate__file{padding:9px 18px;border-bottom:1px solid var(--line);font:400 .78rem var(--mono);color:var(--muted)}
-.doc__body pre{margin:0;padding:18px 22px;overflow:auto;font-size:.85rem;line-height:1.75;color:var(--body)}
-.doc__body pre .c{color:#7b838f}.doc__body pre .k{color:var(--fg);font-weight:500}.doc__body pre .s{color:var(--fg)}
-.doc__body pre code{font:inherit;color:inherit;background:none;border:0;padding:0;white-space:pre}
-.doc__body table{border-collapse:collapse;width:100%;max-width:58rem;margin:18px 0 24px;font-size:.92rem;display:block;overflow-x:auto}
-.doc__body th,.doc__body td{text-align:left;vertical-align:top;padding:11px 14px;border-bottom:1px solid var(--line)}
-.doc__body th{font:500 .85rem var(--sans);color:var(--muted)}
-.doc__body tr:first-child th{border-bottom-color:var(--line-strong)}
-.doc__body td{color:var(--body)}
-.doc__body td code{white-space:nowrap}
+.cols{padding:34px var(--gutter) 40px var(--pad)}
+.cols.has-toc{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:0 clamp(32px,4vw,72px)}
+.toc--side{order:2;position:sticky;top:26px;align-self:start;max-height:calc(100vh - 52px);overflow:auto;font-size:.94rem;line-height:1.35;scrollbar-width:thin}
+.toc--side h2{padding-bottom:6px;border-bottom:2px solid var(--ink);font-size:1.1rem;letter-spacing:0;line-height:1.2}
+.toc li{border-bottom:1px solid var(--rule)}
+.toc a{display:block;padding:8px 0;color:var(--body);overflow-wrap:anywhere}
+.toc a:hover{color:var(--ink);text-decoration:underline;text-decoration-color:var(--cold);text-decoration-thickness:2px;text-underline-offset:.25em}
+.toc--fold{display:none}
+.toc--fold summary,.side summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:52px;cursor:pointer;list-style:none;color:var(--ink);font-weight:600}
+.toc--fold summary::-webkit-details-marker,.side summary::-webkit-details-marker{display:none}
+.toc--fold summary::after,.side summary::after{content:"";flex:none;width:10px;height:10px;margin-right:4px;border:solid var(--ink);border-width:0 3px 3px 0;transform:translateY(-3px) rotate(45deg)}
+.toc--fold[open] summary::after,.side details[open] summary::after{transform:translateY(3px) rotate(225deg)}
 
-/* Synced framework docs (content/docs/, rendered by comrak). The version line closes the
-   opener band like a lead. Code arrives with GitHub light colors inline (from 1.0.0-rc.2 with
-   light-dark() GitHub dark ones too, which color-scheme:dark picks). By design the plates stay
-   near-monochrome like <Code> elsewhere on the site (one accent, DESIGN.md): the selectors match
-   the light hex, present in both forms, and map it onto the plate's palette. */
-.doc__body > h1:first-child + .docmeta{margin:14px 0 8px;padding-bottom:26px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.88rem;color:var(--muted)}
-.docmeta b{color:var(--fg);font-weight:500}
-.doc__body .docmeta a{color:var(--muted)}
-.doc__body h1 code,.chapters code{font-size:.86em}
-.md h4{margin:24px 0 8px;font:500 .98rem var(--sans);color:var(--fg)}
-.md :is(h2,h3,h4){scroll-margin-top:80px}
-.md blockquote{margin:18px 0;padding-left:16px;border-left:1px solid var(--susuki);max-width:56ch;color:var(--body)}
-.md hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+/* ---------- the reading column ---------- */
+.md{min-width:0;max-width:52rem}
+.md > :first-child{margin-top:0}
+.md :is(p,li,blockquote){max-width:43rem}
+.md p{margin:0 0 18px}
+.md :is(h2,h3,h4){scroll-margin-top:24px}
+.md h2{margin:58px 0 16px;padding-top:16px;border-top:2px solid var(--ink);font-size:1.9rem;line-height:1.12;letter-spacing:-.012em}
+.md h3{margin:36px 0 10px;font-size:1.36rem}
+.md h4{margin:26px 0 8px;font-size:1.12rem}
+.md :is(h2,h3,h4) code{background:none;padding:0;font-size:.88em;font-weight:600;white-space:normal;overflow-wrap:anywhere}
+.md .anchor{margin-left:.35em;color:var(--cold);opacity:0;font-weight:600}
+.md .anchor::before{content:"#"}
+.md :is(h2,h3,h4):hover .anchor,.md .anchor:focus-visible{opacity:1}
+.md ul,.md ol{margin:0 0 20px;padding-left:1.25rem}
+.md ul{list-style:disc}.md ol{list-style:decimal}
+.md li{margin:7px 0}
+.md li::marker{color:var(--cold)}
+.md li > :is(ul,ol){margin-bottom:0}
+.md :is(p,li,td,th,blockquote,.note) a{color:var(--ink);font-weight:500;text-decoration:underline;text-decoration-color:var(--cold);text-decoration-thickness:2px;text-underline-offset:.22em}
+.md :is(p,li,td,th,blockquote,.note) a:hover{background:var(--sea-pale)}
+.md strong{color:var(--ink);font-weight:600}
+.md blockquote{margin:22px 0;padding:14px 18px;background:var(--land);color:var(--ink)}
+.md blockquote > :last-child{margin-bottom:0}
+.md blockquote code{background:#f6f2cb}
+.md .note{margin:36px 0 0;padding:16px 20px;max-width:43rem;background:var(--land);color:var(--ink)}
+.md hr{border:0;border-top:1px solid var(--rule);margin:36px 0}
 .md img{max-width:100%;height:auto}
-.md pre[style]{margin:18px 0 22px;max-width:min(100%,58rem);background:#0e1115!important;border:1px solid var(--line);border-radius:12px}
-.md pre span[style]{color:var(--body)!important;font-style:normal!important;font-weight:400!important}
-.md pre span[style*="#a71d5d"],.md pre span[style*="#795da3"]{color:var(--fg)!important;font-weight:500!important}
-.md pre span[style*="#0086b3"],.md pre span[style*="#183691"]{color:var(--fg)!important}
-.md pre span[style*="#969896"]{color:#7b838f!important}
+.md table{display:block;width:100%;margin:22px 0 28px;overflow-x:auto;border-collapse:collapse;border-top:2px solid var(--ink);font-size:.98rem;line-height:1.5}
+.md :is(th,td){padding:11px 20px 11px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+.md th{color:var(--ink);font-weight:600}
+.md .plate{margin:20px 0 26px}
+.md pre code{padding:0;background:none;color:inherit;font:inherit;white-space:pre}
+/* Synced Markdown (comrak): GitHub light colours arrive inline (from rc.2 as light-dark(), which
+   color-scheme:light resolves). The selectors match the hex and map it onto the plate's palette. */
+.md pre[style]{margin:20px 0 26px;padding:18px;overflow-x:auto;background:var(--paper)!important;border:2px solid var(--ink);color:var(--ink);font-size:.9rem;line-height:1.7;tab-size:2}
+.md pre span[style]{color:var(--ink)!important;font-style:normal!important;font-weight:400!important}
+.md pre span[style*="#a71d5d"]{color:var(--warm-ink)!important}
+.md pre span[style*="#183691"]{color:var(--cold)!important}
+.md pre span[style*="#969896"]{color:var(--muted)!important}
 
-.doc__body .note{margin:22px 0;padding-top:14px;border-top:1px solid var(--susuki);max-width:56ch;color:var(--body);font-size:.96rem}
-.doc__body .badge{display:inline-block;margin-left:.6rem;padding:1px 9px;border:1px solid rgb(216 191 134 / .45);border-radius:999px;font:500 .78rem var(--sans);color:var(--susuki);letter-spacing:0;vertical-align:.5em}
-.doc__body .pager{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:80px;padding-top:22px;border-top:1px solid var(--line);max-width:58rem}
-.doc__body .pager a{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--fg);font-weight:500}
-.doc__body .pager a:hover span{text-decoration:underline;text-decoration-color:var(--susuki);text-underline-offset:.25em}
-.pager small{font:400 .8rem var(--sans);color:var(--muted)}
-.pager span{display:inline-flex;align-items:center;gap:8px}
-.pager__next{text-align:right;align-items:flex-end}
-.arrow{flex:none}
+.pager{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--ink);background:var(--sea-pale)}
+.pager a{display:flex;flex-direction:column;gap:4px;padding:24px var(--pad) 28px;color:var(--ink);font:700 1.4rem/1.2 var(--display)}
+.pager a + a,.pager span + a{border-left:1px solid var(--rule)}
+.pager small{font:500 .95rem var(--text);color:var(--muted)}
+.pager a:hover{background:var(--sea)}
+.pager__next{text-align:right;align-items:flex-end;padding-right:var(--gutter)!important}
 
-@media (max-width:1100px){.doc__num{display:none}}
+@media (max-width:1240px){
+  .cols.has-toc{display:block}
+  .toc--side{display:none}
+  .toc--fold{display:block;max-width:52rem;margin-bottom:30px;border:solid var(--ink);border-width:2px 0}
+  .toc--fold ul{padding-bottom:10px;border-top:1px solid var(--rule)}
+}
 @media (max-width:860px){
-  .docs{grid-template-columns:minmax(0,1fr)}
-  .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:0 var(--gutter)}
+  .docs{grid-template-columns:minmax(0,1fr);--pad:var(--gutter)}
+  .nav{border-bottom:0}
+  .side{position:static;height:auto;overflow:visible;padding:0 var(--gutter);border:solid var(--ink);border-width:2px 0}
   .side > nav,.side__ext{display:none}
-  .side details{display:block}
-  .side summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;cursor:pointer;color:var(--fg);font-weight:500}
-  .side summary::-webkit-details-marker{display:none}
-  .side__pos{display:flex;align-items:baseline;gap:10px;min-width:0}
-  .side__pos i{font:400 .8rem var(--mono);font-style:normal;color:var(--susuki);flex:none}
-  .side__pos span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .chev{flex:none;color:var(--muted);transition:transform .2s}
-  .side details[open] .chev{transform:rotate(180deg)}
-  .side details[open] .chapters{padding-bottom:12px}
-  .run{justify-content:flex-end;padding:0 var(--gutter)}
-  .run__where,.run i{display:none}
-  .run--last{display:none}
-  .doc__num{display:none}
-  .doc__body :is(p,li) code{white-space:normal;overflow-wrap:anywhere}
-  .doc__body table{font-size:.86rem}
-  .doc__body th,.doc__body td{padding:9px 10px}
-  /* Phones keep the wind as a short strip above the title; no line crosses type. */
-  .doc__body{background:none}
-  .doc__body > h1:first-child{padding-top:64px}
+  .side > details{display:block}
+  .side details[open]{padding-bottom:10px}
+  .side details[open] summary{margin-bottom:14px}
+  .side__here{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .side__here small{margin-right:10px;color:var(--muted);font-size:.95rem;font-weight:500}
+  .chapters a{padding-block:10px}
+  .mast{min-height:0}
+  .mast .sea text{display:none}
+  .crumb{padding-bottom:26px}
+  .cols{padding-top:26px}
+  .md h2{font-size:1.65rem;margin-top:44px}
+  .md :is(p,li) code{white-space:normal;overflow-wrap:anywhere}
+  .pager a{font-size:1.1rem;padding-inline:var(--gutter)}
 }
 `;
 
 export const DOCS_HEAD = `
-<meta name="theme-color" content="#0b0d10" />
+${THEME_COLOR}
 ${FAVICON}
 ${FONT_PRELOADS}
 <style>${BASE_CSS}${DOCS_CSS}</style>`;

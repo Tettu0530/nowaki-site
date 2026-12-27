@@ -1,42 +1,29 @@
-// Docs layout: a running-head technical manual (see DESIGN.md and the docs surface brief).
-// No islands, so every docs page ships zero client JavaScript.
+// Docs layout: chapter list, the page (components/Doc.tsx draws its masthead and columns), pager,
+// footer. No islands, so every docs page ships zero client JavaScript.
 import SiteNav from "../../components/SiteNav.tsx";
+import SiteFooter from "../../components/SiteFooter.tsx";
+import { Arrow } from "../../components/ui.tsx";
 import { GH, NPM, CRATES } from "../../lib/i18n.ts";
-
 import { DOC_GROUPS, DOC_NAV as NAV } from "../../lib/docs-nav.ts";
 
-const pad = (n: number) => String(n).padStart(2, "0");
 // Pages serves each chapter at a trailing-slash URL; compare paths without it.
 const norm = (p: string) => p.replace(/\/+$/, "") || "/";
 
-function Arrow({ back = false }: { back?: boolean }) {
-  return (
-    <svg class="arrow" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" style={back ? "transform:scaleX(-1)" : undefined}>
-      <path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-    </svg>
-  );
-}
-
 function Chapters({ path }: { path: string }) {
-  let i = 0;
   return (
     <>
       {DOC_GROUPS.map((grp) => (
-        <div class="chapters__group">
+        <div class="chapters">
           <p class="chapters__title">{grp.title}</p>
-          <ol class="chapters">
-            {grp.items.map((n) => {
-              i += 1;
-              return (
-                <li>
-                  <a href={n.href} aria-current={norm(n.href) === path ? "page" : undefined}>
-                    <i>{pad(i)}</i>
-                    <span class={n.mono ? "mono" : undefined}>{n.label}</span>
-                  </a>
-                </li>
-              );
-            })}
-          </ol>
+          <ul>
+            {grp.items.map((n) => (
+              <li>
+                <a href={n.href} class={n.mono ? "mono" : undefined} aria-current={norm(n.href) === path ? "page" : undefined}>
+                  {n.label}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       ))}
     </>
@@ -66,73 +53,52 @@ export default function DocsLayout({ children, url }: { children: unknown; url?:
           </nav>
           <details>
             <summary>
-              <span class="side__pos">
-                <i>
-                  {pad(at + 1)} / {pad(NAV.length)}
-                </i>
-                <span>{here.label}</span>
+              <span class="side__here">
+                <small>Chapter</small>
+                {here.label}
               </span>
-              <svg class="chev" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
-                <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
             </summary>
             <Chapters path={path} />
           </details>
           <div class="side__ext">
-            <a href={GH}>GitHub</a>
-            <a href={NPM}>npm</a>
-            <a href={CRATES}>crates.io</a>
+            <a class="tlink" href={GH}>
+              GitHub
+            </a>
+            <a class="tlink" href={NPM}>
+              npm
+            </a>
+            <a class="tlink" href={CRATES}>
+              crates.io
+            </a>
           </div>
         </aside>
-        <div class="doc">
-          <div class={next ? "run" : "run run--last"}>
-            <span class="run__where">
-              Docs / <b>{here.label}</b>
-            </span>
-            {next ? (
-              <a href={next.href}>
-                <i>
-                  {at + 1} / {NAV.length}
-                </i>
-                <span>Next: {next.label}</span>
-                <Arrow />
+        <main class="doc" id="doc">
+          {children}
+          <nav class="pager" aria-label="Previous and next chapter">
+            {prev ? (
+              <a href={prev.href} rel="prev">
+                <small>Previous</small>
+                <span>
+                  <Arrow back />
+                  {prev.label}
+                </span>
               </a>
             ) : (
-              <span>
-                <i>
-                  {at + 1} / {NAV.length}
-                </i>
-              </span>
+              <span />
             )}
-          </div>
-          <span class="doc__num" aria-hidden="true">
-            {pad(at + 1)}
-          </span>
-          <article class="doc__body" id="doc">
-            {children}
-            <nav class="pager" aria-label="Chapter">
-              {prev ? (
-                <a href={prev.href} rel="prev">
-                  <small>Previous</small>
-                  <span>
-                    <Arrow back /> {prev.label}
-                  </span>
-                </a>
-              ) : (
-                <span />
-              )}
-              {next ? (
-                <a href={next.href} rel="next" class="pager__next">
-                  <small>Next</small>
-                  <span>
-                    {next.label} <Arrow />
-                  </span>
-                </a>
-              ) : null}
-            </nav>
-          </article>
-        </div>
+            {next ? (
+              <a href={next.href} rel="next" class="pager__next">
+                <small>Next</small>
+                <span>
+                  {next.label}
+                  <Arrow />
+                </span>
+              </a>
+            ) : null}
+          </nav>
+        </main>
       </div>
+      <SiteFooter locale="en" />
     </>
   );
 }

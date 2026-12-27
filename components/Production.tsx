@@ -6,6 +6,7 @@ import { SCALING, SOURCE_COMMIT } from "../lib/scaling.ts";
 import type { Prod } from "../lib/scaling.ts";
 import { STRINGS } from "../lib/i18n.ts";
 import type { Locale } from "../lib/i18n.ts";
+import { Arrow, Bar } from "./ui.tsx";
 
 const FWS = ["nowaki", "astro", "sveltekit", "next", "nuxt"];
 const minor = (v: string) => v.split(".").slice(0, 2).join(".");
@@ -15,26 +16,11 @@ function Group({ title, rows, value, unit, best, locale }: { title: string; rows
   const max = Math.max(...rows.map(value));
   const fmt = new Intl.NumberFormat(locale === "ja" ? "ja-JP" : "en-US", { maximumFractionDigits: 0 });
   return (
-    <div class="bars__group">
+    <div class="bars">
       <h4>{title}</h4>
-      {sorted.map((p) => {
-        const us = p.framework === "nowaki";
-        return (
-          <div>
-            <div class="bar__top">
-              <span class={`bar__label${us ? " is-us" : ""}`}>
-                {p.label} <small>{minor(p.version)}</small>
-              </span>
-              <span class={`bar__val${us ? "" : " is-muted"}`}>
-                {fmt.format(value(p))} {unit}
-              </span>
-            </div>
-            <div class="bar__track">
-              <div class={`bar__fill${us ? "" : " is-muted"}`} style={`width:${Math.max((value(p) / max) * 100, 1).toFixed(1)}%`} />
-            </div>
-          </div>
-        );
-      })}
+      {sorted.map((p) => (
+        <Bar label={p.label} version={minor(p.version)} value={`${fmt.format(value(p))} ${unit}`} width={value(p) / max} us={p.framework === "nowaki"} />
+      ))}
     </div>
   );
 }
@@ -63,7 +49,7 @@ export default function Production({ locale }: { locale: Locale }) {
   ].filter(Boolean);
   const meta = t.note.replace("{runs}", String(now?.runs ?? 5)).replace("{machine}", SCALING!.machine.split(",").slice(0, 3).join(",")).replace("{date}", SCALING!.measured);
   return (
-    <div class="scale prod" id="production">
+    <div class="bench" id="production">
       <div class="bench__head">
         <h3 dangerouslySetInnerHTML={{ __html: t.h3 }} />
         <p class="lead">{t.lead}</p>
@@ -81,6 +67,7 @@ export default function Production({ locale }: { locale: Locale }) {
       <p class="note bench__note" dangerouslySetInnerHTML={{ __html: meta }} />
       <a class="tlink bench__src" href={`https://github.com/Tettu0530/nowaki/blob/${SOURCE_COMMIT}/benchmarks/compare/README.md#production-servers`}>
         {t.method}
+        <Arrow />
       </a>
     </div>
   );

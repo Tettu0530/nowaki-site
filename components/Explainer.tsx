@@ -1,22 +1,14 @@
 // Building blocks for the explainer pages (/jetstream, /architecture). No islands:
-// these pages ship no JavaScript. Styles: EXPLAINER_CSS in lib/landing-style.ts.
+// these pages ship no JavaScript. Styles: PAGE_CSS in lib/page-style.ts.
 import type { ComponentChildren } from "preact";
 import SiteNav from "./SiteNav.tsx";
 import type { NavPage } from "./SiteNav.tsx";
 import SiteFooter from "./SiteFooter.tsx";
-import { IslandEl } from "./IslandMap.tsx";
-import type { Island } from "./IslandMap.tsx";
+import { Front, Sea, Sky } from "./Chart.tsx";
+import { Arrow, Command, html } from "./ui.tsx";
 import type { Locale } from "../lib/i18n.ts";
 
-export function Arrow() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" style="display:inline-block;vertical-align:-2px;margin-left:.35em">
-      <path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-    </svg>
-  );
-}
-
-export const html = (s: string) => ({ dangerouslySetInnerHTML: { __html: s } });
+export { Arrow, html };
 
 export function Page({
   locale,
@@ -41,32 +33,33 @@ export function Page({
   );
 }
 
+/** The page's own stretch of sea: isobars seeded by the slug, and a front along the lower edge when
+ *  the page is about one (still = Jetstream, cold = how HTML gets out of the build). */
 export function Opener({
+  locale,
+  seed,
+  front,
   h1,
   lead,
   docs,
   other,
-  island,
 }: {
+  locale: Locale;
+  seed: string;
+  front?: "cold" | "warm" | "still";
   h1: string;
   lead: string;
   docs: { href: string; label: string };
   other: { href: string; label: string };
-  island?: Island;
 }) {
   return (
-    <section class="xo">
-      <div class="map map--xo" aria-hidden="true">
-        <div class="map__sea" />
-        {island ? <IslandEl i={island} /> : null}
-      </div>
-      <div class="wrap xo__in">
-        <h1 class="rise" style="--rd:.05s" {...html(h1)} />
-        <p class="xo__lead rise" style="--rd:.15s">
-          {lead}
-        </p>
-        <div class="xo__cta rise" style="--rd:.25s">
-          <a class="btn btn--line" href={docs.href}>
+    <section class={`xo${front ? " has-front" : ""}`}>
+      <Sea seed={seed} w={1440} h={520} mark={locale === "ja" ? "高" : "H"} unit={locale === "ja" ? "このページの JS: 0 KB" : "This page: 0 KB JS"} />
+      <div class="wrap">
+        <h1 {...html(h1)} />
+        <p class="xo__lead">{lead}</p>
+        <div class="xo__cta">
+          <a class="btn btn--solid" href={docs.href}>
             {docs.label}
           </a>
           <a class="tlink" href={other.href}>
@@ -75,6 +68,7 @@ export function Opener({
           </a>
         </div>
       </div>
+      {front ? <Front kind={front} class="xo__front" /> : null}
     </section>
   );
 }
@@ -105,19 +99,17 @@ export function Rows({ rows }: { rows: readonly { t: string; d: string }[] }) {
   );
 }
 
-function Check({ ok }: { ok?: boolean }) {
-  return ok ? (
-    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="color:var(--susuki);flex:none;margin-top:.45em">
-      <path d="M2.2 6.4 4.8 9 9.8 3.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-    </svg>
-  ) : (
-    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="color:var(--mark-no);flex:none;margin-top:.45em">
-      <circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" stroke-width="1.2" />
+/** Weather circles, as on the chart: open = clear, ringed = cloud (partly), filled = rain (no). */
+export function Wx({ kind }: { kind: "clear" | "cloud" | "rain" }) {
+  return (
+    <svg class="wx" viewBox="0 0 16 16" aria-hidden="true">
+      <circle cx="8" cy="8" r="6.6" fill={kind === "rain" ? "var(--ink)" : "var(--paper)"} stroke="var(--ink)" stroke-width="2" />
+      {kind === "cloud" ? <circle cx="8" cy="8" r="2.8" fill="var(--ink)" /> : null}
     </svg>
   );
 }
 
-/** A ruled table: first column is the key; a cell marked ok gets a susuki tick. */
+/** A ruled table: first column is the key; the last column is marked clear when ok. */
 export function Table({ cols, rows, label }: { cols: readonly string[]; rows: readonly (readonly { v: string; ok?: boolean }[])[]; label: string }) {
   return (
     <div class="xt" role="region" aria-label={label} tabIndex={0}>
@@ -138,7 +130,7 @@ export function Table({ cols, rows, label }: { cols: readonly string[]; rows: re
                 ) : i === r.length - 1 ? (
                   <td class={c.ok ? "is-ok" : undefined}>
                     <span class="xt__v">
-                      <Check ok={c.ok} />
+                      <Wx kind={c.ok ? "clear" : "cloud"} />
                       <span {...html(c.v)} />
                     </span>
                   </td>
@@ -156,19 +148,19 @@ export function Table({ cols, rows, label }: { cols: readonly string[]; rows: re
 
 export function FitLists({ forTitle, items, notTitle, not }: { forTitle: string; items: readonly string[]; notTitle: string; not: readonly string[] }) {
   return (
-    <div class="fit xfit">
+    <div class="fit">
       {[
-        { title: forTitle, list: items, no: false },
-        { title: notTitle, list: not, no: true },
+        { title: forTitle, list: items, sky: "clear" as const },
+        { title: notTitle, list: not, sky: "rain" as const },
       ].map((col) => (
         <div>
-          <h3 class={col.no ? "is-no" : undefined}>{col.title}</h3>
+          <h3>
+            <Sky kind={col.sky} />
+            {col.title}
+          </h3>
           <ul>
             {col.list.map((x) => (
-              <li>
-                <Check ok={!col.no} />
-                <span>{x}</span>
-              </li>
+              <li>{x}</li>
             ))}
           </ul>
         </div>
@@ -177,24 +169,18 @@ export function FitLists({ forTitle, items, notTitle, not }: { forTitle: string;
   );
 }
 
-/** The closing band: lattice, heading, the install command (static, no copy island), a link. */
-export function Close({ h2, docs }: { h2: string; docs: { href: string; label: string } }) {
+/** The closing band: fair weather, the install command (static, no copy island), a link. */
+export function Close({ locale, h2, docs }: { locale: Locale; h2: string; docs: { href: string; label: string } }) {
   return (
-    <section class="sec close" aria-labelledby="close-h">
-      <div class="map map--close" aria-hidden="true">
-        <div class="map__sea" />
-      </div>
+    <section class="end" aria-labelledby="close-h">
+      <Sea seed="fair weather" w={1440} h={420} high={{ x: 1130, y: 210 }} mark={locale === "ja" ? "高" : "H"} />
       <div class="wrap">
         <h2 id="close-h">{h2}</h2>
-        <div class="close__cta">
-          <p class="cmd">
-            <span class="cmd__p" aria-hidden="true">
-              $
-            </span>
-            <code>npm create nowaki@latest</code>
-          </p>
-          <a class="btn btn--line" href={docs.href}>
+        <div class="end__cta">
+          <Command />
+          <a class="tlink" href={docs.href}>
             {docs.label}
+            <Arrow />
           </a>
         </div>
       </div>

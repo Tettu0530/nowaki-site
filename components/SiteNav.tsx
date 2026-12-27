@@ -1,12 +1,9 @@
 import { STRINGS, GH } from "../lib/i18n.ts";
-import { MARK_URL } from "../lib/landing-style.ts";
+import { MARK_URL } from "../lib/style.ts";
 import type { Locale } from "../lib/i18n.ts";
 
-// Since Nowaki 0.13 the island router swaps each page's own <head> region (the
-// docs' <style>) and <html lang> on client navigation (Tettu0530/nowaki#21), so
-// links into the docs and the language switch need no data-no-router.
-// Site navigation shared by the landing, the explainer pages and the docs. Below 960px
-// Compare and GitHub fold into a <details> menu, below 760px everything does, so it
+// Site navigation shared by every page. Below 1080px Benchmarks and GitHub fold into a <details>
+// menu, below 820px everything does, so it
 // needs no JavaScript. The docs are English only and the 404 has no counterpart, so
 // they drop the language switch; elsewhere it points at this page in the other language.
 export type NavPage = "home" | "jetstream" | "architecture" | "benchmarks" | "docs" | "other";
@@ -41,8 +38,8 @@ export default function SiteNav({
     <header class="nav">
       <div class="wrap nav__in">
         <a href={base} class="brand">
-          <img src={MARK_URL} alt="" width="24" height="24" />
-          Nowaki<small>野分</small>
+          <img src={MARK_URL} alt="" width="30" height="30" />
+          Nowaki
         </a>
         <nav class="nav__links" aria-label="Primary">
           <a class="hide-sm" href={`${base}jetstream/`} aria-current={cur("jetstream")}>
@@ -67,7 +64,7 @@ export default function SiteNav({
           <details class="menu">
             <summary aria-label={s.nav.menu}>
               <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-                <path d="M3 6h12M3 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                <path d="M2 5h14M2 9h14M2 13h14" stroke="currentColor" stroke-width="2" />
               </svg>
             </summary>
             <div class="menu__panel">

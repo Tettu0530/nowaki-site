@@ -2,6 +2,7 @@
 // rendered at build time by Nowaki's content collections. No client JavaScript.
 import { getCollection, getEntry } from "@nowaki-dev/runtime/content";
 import type { LoaderContext } from "@nowaki-dev/runtime";
+import DocPage, { tocOf } from "../../components/Doc.tsx";
 import { DOCS_HEAD } from "../../lib/docs-style.ts";
 import { GH } from "../../lib/i18n.ts";
 import SOURCE from "../../lib/docs-source.json" with { type: "json" };
@@ -40,32 +41,26 @@ const VERSION = SOURCE.ref.replace(/^v/, "");
 const STABLE = "0.20.0";
 const IS_RC = /-rc\./.test(VERSION);
 
-export default function Doc({ data }: { data: Data }) {
+export default function Doc({ data, url }: { data: Data; url?: URL }) {
   const at = `${GH}/blob/${SOURCE.ref}/${data.source}`;
   return (
-    <>
-      <h1>
-        <Title text={data.title} />
-      </h1>
-      {data.source ? (
-        <p class="docmeta">
-          {IS_RC ? (
-            <span>
-              Describes Nowaki <b>{VERSION}</b>, the 1.0 release candidate. The stable release,{" "}
-              {STABLE}, works the same: nothing breaks between them.
-            </span>
-          ) : (
-            <span>
-              Describes Nowaki <b>{VERSION}</b>.
-            </span>
-          )}
-          <span>
-            {data.generated ? "Generated from the source. " : ""}
-            <a href={at}>{data.source}</a> on GitHub
-          </span>
-        </p>
-      ) : null}
-      <div class="md" dangerouslySetInnerHTML={{ __html: data.html }} />
-    </>
+    <DocPage
+      path={url?.pathname ?? `/docs/${data.source}`}
+      title={<Title text={data.title} />}
+      toc={tocOf(data.html)}
+      lead={
+        data.source ? (
+          <p>
+            {IS_RC
+              ? `Describes Nowaki ${VERSION}, the 1.0 release candidate. The stable release, ${STABLE}, works the same: nothing breaks between them. `
+              : `Describes Nowaki ${VERSION}. `}
+            {data.generated ? "Generated from " : "Source: "}
+            <a href={at}>{data.source}</a>
+          </p>
+        ) : null
+      }
+    >
+      <div dangerouslySetInnerHTML={{ __html: data.html }} />
+    </DocPage>
   );
 }

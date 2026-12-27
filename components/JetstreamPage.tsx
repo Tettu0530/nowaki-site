@@ -63,11 +63,13 @@ export default function JetstreamPage({ locale }: { locale: Locale }) {
   return (
     <Page locale={locale} page="jetstream" slug="jetstream">
       <Opener
+        locale={locale}
+        seed="jetstream"
+        front="still"
         h1={s.h1}
         lead={s.lead}
         docs={{ href: "/docs/guides/jetstream/", label: s.ctaDocs }}
         other={{ href: `${base}architecture/`, label: s.ctaOther }}
-        island={{ name: "LiveCounter", directive: "live", c: 9, r: 4, w: 7, h: 4, t: 1.2, live: true, wide: true }}
       />
 
       <Sec id="write-h" h2={s.write.h2} lead={s.write.lead}>
@@ -103,7 +105,6 @@ export default function JetstreamPage({ locale }: { locale: Locale }) {
                     </span>
                   </div>
                   <div class="seq__txt">
-                    <span class="seq__n">{String(i + 1).padStart(2, "0")}</span>
                     <b>{st.t}</b>
                     <p {...html(st.d)} />
                   </div>
@@ -173,7 +174,7 @@ export default function JetstreamPage({ locale }: { locale: Locale }) {
         <FitLists forTitle={s.fit.forTitle} items={s.fit.for} notTitle={s.fit.notTitle} not={s.fit.not} />
       </Sec>
 
-      <Close h2={s.close.h2} docs={{ href: "/docs/guides/jetstream/", label: s.close.docs }} />
+      <Close locale={locale} h2={s.close.h2} docs={{ href: "/docs/guides/jetstream/", label: s.close.docs }} />
     </Page>
   );
 }

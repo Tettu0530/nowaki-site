@@ -1,7 +1,8 @@
-// Footer shared by the landing and the explainer pages (/jetstream, /architecture).
+// Footer shared by every page except the docs.
 import { STRINGS, GH, CRATES, NPM } from "../lib/i18n.ts";
 import type { Locale } from "../lib/i18n.ts";
-import { MARK_URL } from "../lib/landing-style.ts";
+import { MARK_URL } from "../lib/style.ts";
+import Support from "./Support.tsx";
 
 const CHANGELOG = `${GH}/blob/main/CHANGELOG.md`;
 
@@ -14,8 +15,8 @@ export default function SiteFooter({ locale }: { locale: Locale }) {
         <div class="foot__top">
           <div>
             <a href={base} class="brand">
-              <img src={MARK_URL} alt="" width="24" height="24" />
-              Nowaki<small>野分</small>
+              <img src={MARK_URL} alt="" width="30" height="30" />
+              Nowaki
             </a>
             <p>{s.footer.tagline}</p>
           </div>
@@ -33,6 +34,7 @@ export default function SiteFooter({ locale }: { locale: Locale }) {
         <div class="foot__legal">
           <span>{s.footer.copyright}</span>
           <span>{s.footer.windName}</span>
+          <Support class="foot__by" />
         </div>
         <p class="foot__tm">{s.footer.trademark}</p>
       </div>

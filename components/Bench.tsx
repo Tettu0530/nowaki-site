@@ -1,23 +1,16 @@
 // The five-framework head-to-head on a tiny counter app (this repo's benchmarks/): one group per
 // metric, each sorted from best to worst, bars drawn to scale against the group's largest value,
-// Nowaki in susuki. Shown on /benchmarks; every value comes from benchmarks/results/summary.json.
+// Nowaki in blue. Shown on /benchmarks; every value comes from benchmarks/results/summary.json.
 import { STRINGS, SITE_GH } from "../lib/i18n.ts";
 import type { Locale } from "../lib/i18n.ts";
 import { BENCH } from "../lib/benchmarks.ts";
+import { Arrow, Bar } from "./ui.tsx";
 
 const METRICS = [
   { key: "devFirstMs", unit: "ms", digits: 0 },
   { key: "buildMs", unit: "ms", digits: 0 },
   { key: "jsKB", unit: "KB", digits: 1 },
 ] as const;
-
-function Arrow() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" style="display:inline-block;vertical-align:-2px;margin-left:.35em">
-      <path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-    </svg>
-  );
-}
 
 export default function Bench({ locale }: { locale: Locale }) {
   if (!BENCH) return null;
@@ -39,27 +32,17 @@ export default function Bench({ locale }: { locale: Locale }) {
           const rows = [...BENCH.frameworks].sort((x, y) => x[m.key] - y[m.key]);
           const max = Math.max(...rows.map((r) => r[m.key]));
           return (
-            <div class="bars__group">
+            <div class="bars">
               <h4>{b.groups[gi]}</h4>
-              {rows.map((r) => {
-                const us = r.framework === "nowaki";
-                const v = r[m.key];
-                return (
-                  <div>
-                    <div class="bar__top">
-                      <span class={`bar__label${us ? " is-us" : ""}`}>
-                        {r.label} <small>{r.version.split(".").slice(0, 2).join(".")}</small>
-                      </span>
-                      <span class={`bar__val${us ? "" : " is-muted"}`}>
-                        {v.toFixed(m.digits)} {m.unit}
-                      </span>
-                    </div>
-                    <div class="bar__track">
-                      <div class={`bar__fill${us ? "" : " is-muted"}`} style={`width:${Math.max((v / max) * 100, 1).toFixed(1)}%`} />
-                    </div>
-                  </div>
-                );
-              })}
+              {rows.map((r) => (
+                <Bar
+                  label={r.label}
+                  version={r.version.split(".").slice(0, 2).join(".")}
+                  value={`${r[m.key].toFixed(m.digits)} ${m.unit}`}
+                  width={r[m.key] / max}
+                  us={r.framework === "nowaki"}
+                />
+              ))}
             </div>
           );
         })}
