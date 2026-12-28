@@ -44,7 +44,7 @@ export const HOME_CSS = `${MOTION_CSS}
 @keyframes open{from{transform:rotate(-220deg) scale(0)}}
 @keyframes sweep{from{clip-path:var(--from)}to{clip-path:inset(0)}}
 
-.hero__in{position:relative;display:grid;grid-template-columns:minmax(0,1fr) clamp(390px,33vw,470px);gap:32px;align-items:end;min-height:clamp(690px,calc(100svh - 76px),900px);padding-bottom:36px}
+.hero__in{position:relative;display:grid;grid-template-columns:minmax(0,1fr) clamp(390px,33vw,470px);gap:32px;align-items:end;min-height:clamp(690px,calc(100svh - 76px),max(900px,56vw));padding-bottom:36px}
 .hero__copy{align-self:stretch;display:flex;flex-direction:column;align-items:flex-start;padding-top:clamp(28px,7.5vh,84px)}
 .hero h1{font-size:clamp(3.1rem,6.4vw,5.75rem);line-height:.94;letter-spacing:-.025em}
 .hero h1 span{display:block;white-space:nowrap}
@@ -390,7 +390,8 @@ ${[1, 2, 3, 4]
   )
   .join("\n")}
 @supports not selector(:has(*)){.bn .bar{--o:var(--o1);--w:var(--w1)}.bn .v1{display:inline}.bn .bn__note--1{display:block}.bn__tabs,.fc fieldset{display:none}.lo--site{opacity:1;visibility:inherit}.chart__kb--site{opacity:1}}
-@media (forced-colors:active){.bn .bar__fill,.wt__list li::after{forced-color-adjust:none}.fc input:checked{forced-color-adjust:none}${[1, 2, 3, 4].map((n) => `.bn:has(#m${n}:checked) label[for="m${n}"]`).join(",")}{outline:4px solid Highlight;outline-offset:2px}}
+/* Forced colours put a plate behind every box of text, so tight lines need room or they cover each other. */
+@media (forced-colors:active){.hero h1,.storm :is(.storm__name,.storm__kb){line-height:1.2}.hero__stage::after{display:none}.bn .bar__fill,.wt__list li::after{forced-color-adjust:none}.fc input:checked{forced-color-adjust:none}${[1, 2, 3, 4].map((n) => `.bn:has(#m${n}:checked) label[for="m${n}"]`).join(",")}{outline:4px solid Highlight;outline-offset:2px}}
 ${MOTION}
   .bn__chart{view-timeline:--bn block}
   .bn .bar__fill{transform-origin:0 0;animation:run linear both;animation-timeline:--bn;animation-range:entry calc(var(--o,1) * 7%) cover calc(30% + var(--o,1) * 5%)}
