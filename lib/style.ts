@@ -78,6 +78,8 @@ code,pre{font-family:var(--mono);font-variant-ligatures:none}
 :is(.hero,.xo,.end,.lost,.mast) p :is(a,b,strong,code){position:relative}
 :is(.nav,.hero,.xo,.end,.lost,.mast) :is(.nav__links > a:not(.btn),.lang a,.brand,.hero__cta > .tlink,.xo__cta > .tlink,.end__cta > .tlink){paint-order:stroke fill;-webkit-text-stroke:8px var(--sea)}
 :is(.hero__cta,.xo__cta,.end__cta) > .tlink{-webkit-text-stroke-width:5px!important;text-underline-offset:.38em}
+/* Forced colours paint the halo in the colour of the text, which would fill the letters in. */
+@media (forced-colors:active){:root:root:root *{-webkit-text-stroke-width:0!important}}
 .arrow{display:inline-block;vertical-align:-.08em;margin-left:.4em;flex:none}
 
 /* ---------- nav ---------- */
