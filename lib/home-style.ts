@@ -3,44 +3,40 @@ import { MOTION, MOTION_CSS } from "./motion-style.ts";
 
 export const HOME_CSS = `${MOTION_CSS}
 /* ---------- the chart ----------
-   --pick is the reading chosen in the bulletin, --storm the reading at this point of the scroll,
-   --mix which of the two is drawn (0 = the bulletin's). --kb is the result, --pow how far it is
-   from calm (8 KB) to the heaviest of the five: it winds the rings up and closes the fronts. */
-@property --mix{syntax:"<number>";inherits:true;initial-value:0}
-@property --storm{syntax:"<number>";inherits:true;initial-value:8}
-@property --kb{syntax:"<number>";inherits:true;initial-value:8}
-@property --pow{syntax:"<number>";inherits:true;initial-value:0}
+   One map and, over it, layers that only ever zoom, turn and fade: the calm low (a picture per
+   reading; the bulletin's radio shows one), the storm's pictures, the fronts, the mark. What
+   depends on the readings is written by lib/storm.ts. --u is one unit of the 1440 x 900 chart,
+   (1010, 470) the centre of the low, --d the size of a picture in those units. */
 @property --tenths{syntax:"<integer>";inherits:true;initial-value:80}
 @property --whole{syntax:"<integer>";inherits:true;initial-value:8}
 @property --tenth{syntax:"<integer>";inherits:true;initial-value:0}
-@property --haze{syntax:"<length>";inherits:false;initial-value:90px}
-.hero{position:relative;--pick:var(--site,8);background:var(--sea);overflow:hidden;overflow:clip;isolation:isolate}
+.hero{position:relative;background:var(--sea);overflow:hidden;overflow:clip;isolation:isolate}
 .nav{background:none;margin-bottom:-76px}
 .hero{padding-top:76px}
 @media (max-width:520px){.nav{margin-bottom:-68px}.hero{padding-top:68px}}
 .hero__track{position:absolute;inset:0;z-index:-1}
 .hero__stage{position:absolute;inset:0;overflow:hidden;overflow:clip}
-.storm{display:none}
-.chart{position:absolute;inset:0;width:100%;height:100%;--kb:calc(var(--pick) + (var(--storm) - var(--pick)) * var(--mix));--pow:clamp(0,calc((var(--kb) - 8) / 134),1)}
-.chart :is(.chart__cam,.chart__cold,.chart__warm){transform-origin:1010px 470px}
-.chart__cam{transform:scale(calc(1 + var(--mix) * .22))}
+.storm,.gale{display:none}
+.chart{position:absolute;inset:0;container-type:size;--u:max(100cqw / 1440,100cqh / 900)}
+.ly{position:absolute;inset:0;width:100%;height:100%;transform-origin:calc(100% - 430*var(--u)) calc(50% + 20*var(--u))}
 .chart__land{fill:var(--land);stroke:var(--ink);stroke-width:1.1;stroke-linejoin:round}
 .chart__grid{fill:none;stroke:var(--ink);stroke-width:1;opacity:.2}
-.chart__low{transform:rotate(calc(var(--mix) * var(--pow) * -200deg))}
-.chart__low use{--f:calc(var(--k) / var(--kb));transform:rotate(calc(var(--f) * (40deg + var(--pow) * 200deg))) scale(calc(var(--f) * (.45 + .55 * var(--f)) * .385 * (1 + var(--mix) * var(--pow) * .75)));opacity:clamp(0,calc((var(--kb) - var(--k)) * 1000 + 1),1);transition:transform calc(.9s * (1 - min(1,var(--mix) * 999))) var(--ease),opacity .25s}
 /* Ambient weather stays faint so that the counted rings, one per KB, are the only dark lines. */
-.chart > .chart__cam > .chart__amb{stroke-width:1;opacity:calc(.38 * (1 - var(--mix)))}
-.chart__amb .is-major{stroke-width:1}
-#ring{vector-effect:non-scaling-stroke}
-@supports (-moz-appearance:none){.chart{filter:url(#flat)}}
-.chart__cold{transform:rotate(calc(var(--mix) * var(--pow) * -78deg))}
-.chart__warm{transform:rotate(calc(var(--mix) * var(--pow) * -30deg))}
-.chart__cold .fr__l,.chart__warm .fr__l{stroke-width:5}
+.iso.chart__amb{stroke-width:1;opacity:.38}
+.low i{--s:calc(var(--d)*var(--u));position:absolute;left:calc(100% - 430*var(--u) - var(--s)/2);top:calc(50% + 20*var(--u) - var(--s)/2);width:var(--s);height:var(--s);background-size:100% 100%;background-repeat:no-repeat;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.calm .low{transform:rotate(var(--spin))}
+/* A lighter low than the chosen one waits inside its rings, at the zoom where the lines meet; a heavier
+   one waits outside, no nearer than zoom 2.4. */
+.lo{--z:-1px;opacity:0;visibility:hidden;transform:perspective(1000px) translateZ(var(--z)) scale(min(2.4,var(--at)/var(--pick)))}
+:is(.chart__cold,.chart__warm) .fr__l{stroke-width:5}
 .chart text{font-family:var(--display);font-weight:700;paint-order:stroke;stroke:var(--sea);stroke-width:14;stroke-linejoin:round}
 .chart__l{font-size:84px;fill:var(--warm)}
-.chart__kb{font-size:46px;fill:var(--ink);opacity:calc(var(--on,0) * (1 - min(1,var(--mix) * 3)))}
+.chart__kb{font-size:46px;fill:var(--ink);opacity:0}
 @media (prefers-reduced-motion:no-preference){
-  .chart__low use{animation:open 1.7s var(--ease) backwards}
+  /* Another reading. More rings close in from outside and cover the last ones, which leave after that;
+     fewer open from the centre while the last ones blow out at once. */
+  .lo{transition:transform .9s var(--ease),opacity .35s calc(.3s*clamp(0,(var(--pick) - var(--at))*1000,1)),visibility 0s .9s}
+  .calm .low{transition:transform .9s var(--ease);animation:open 1.7s var(--ease) backwards}
   .chart__cold,.chart__warm{animation:sweep 1.3s var(--ease) .3s backwards}
   .chart__cold{--from:inset(0 0 100% 100%)}
   .chart__warm{--from:inset(0 100% 0 0)}
@@ -76,7 +72,7 @@ export const HOME_CSS = `${MOTION_CSS}
 @media (max-width:900px){
   .hero{display:flex;flex-direction:column}
   .hero__track{position:relative;inset:auto;order:2;height:clamp(380px,62vw,560px);margin-top:8px}
-  .hero__stage{-webkit-mask-image:linear-gradient(transparent,#000 var(--haze));mask-image:linear-gradient(transparent,#000 var(--haze))}
+  .hero__stage::after{content:"";position:absolute;inset:0 0 auto;height:90px;background:linear-gradient(var(--sea),rgb(191 224 238 / 0))}
   .hero__in{display:contents}
   .hero__copy{order:1;padding:24px var(--gutter) 0}
   .hero__fc{order:3;position:relative;z-index:1;padding:0 var(--gutter) 32px;margin-top:-28px}
@@ -97,17 +93,27 @@ export const HOME_CSS = `${MOTION_CSS}
 
 /* ---------- the storm: the chart is pinned and the scroll raises the reading ----------
    The track is --lead (the headline leaves, the camera moves in), --run (the five readings,
-   lib: stormOf in components/Landing.tsx) and --cover (what follows is drawn over the chart). */
+   lib/storm.ts) and --cover (what follows is drawn over the chart, and the storm blows out). */
 .lands{position:relative}
 ${MOTION}
-  .hero{--lead:46svh;--cap:calc(var(--lead) * .55);--run:250svh;--cover:100svh;timeline-scope:--chart}
+  .hero{--lead:46svh;--cap:calc(var(--lead) * .55);--run:250svh;--cover:100svh;--top:calc(var(--lead) + var(--run));--end:calc(var(--top) + var(--cover) * .8);timeline-scope:--chart}
   .hero__track{position:relative;inset:auto;height:calc(100svh + var(--lead) + var(--run) + var(--cover));view-timeline:--chart block;view-timeline-inset:0px}
   .hero__stage{position:sticky;inset:auto;top:0;height:100svh}
-  .chart{
-    animation:mix-in linear both,storm linear both,mix-out linear forwards;
-    animation-timeline:--chart;
-    animation-range:contain 0% contain var(--lead),contain var(--lead) contain calc(var(--lead) + var(--run)),contain calc(var(--lead) + var(--run)) contain calc(var(--lead) + var(--run) + var(--cover) * .8);
-  }
+  /* Every property of a layer has one animation at a time, or the browser moves it on the main
+     thread: hence scale to zoom in and transform to zoom out, and two boxes around each low. */
+  .gale{display:block}
+  .chart__map{animation:zoom linear both,unzoom linear forwards;animation-timeline:--chart;animation-range:contain 0% contain var(--lead),contain var(--top) contain var(--end)}
+  .chart__cold{animation:sweep 1.3s var(--ease) .3s backwards,zoom linear both,cold-turn linear both,cold-back linear forwards}
+  .chart__warm{animation:sweep 1.3s var(--ease) .3s backwards,zoom linear both,warm-turn linear both,warm-back linear forwards}
+  .chart__cold,.chart__warm{animation-timeline:auto,--chart,--chart,--chart;animation-range:normal,contain 0% contain var(--lead),contain var(--lead) contain var(--top),contain var(--top) contain var(--end)}
+  .calm{animation:calm-out linear,hide linear;animation-timeline:--chart;animation-range:contain 0% contain var(--lead),contain calc(var(--lead) * .6) contain calc(var(--top) + var(--cover) * .1)}
+  .calm__in{animation:calm-in linear;animation-timeline:--chart;animation-range:contain var(--top) contain var(--end)}
+  .gale{animation:gale-in linear both;animation-timeline:--chart;animation-range:contain 0% contain var(--lead)}
+  .gale__in{animation:gale-out linear forwards;animation-timeline:--chart;animation-range:contain var(--top) contain var(--end)}
+  /* A picture is there only while it can be seen: at most two at a time. */
+  .st{visibility:hidden;animation-timeline:--chart;animation-timing-function:linear;animation-fill-mode:both,none;animation-range:contain var(--lead) contain var(--top),contain calc(var(--lead) + var(--run) * var(--from)) contain calc(var(--lead) + var(--run) * var(--to))}
+  .st:first-child{animation-range:contain var(--lead) contain var(--top),contain 0% contain calc(var(--lead) + var(--run) * var(--to))}
+  .st:last-child{animation-range:contain var(--lead) contain var(--top),contain calc(var(--lead) + var(--run) * var(--from)) contain var(--end)}
   .storm{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(28px,7svh,76px) var(--gutter) clamp(26px,5svh,56px);pointer-events:none;color:var(--ink)}
   .storm :is(p,small,.storm__name,.storm__kb){paint-order:stroke fill;-webkit-text-stroke:9px var(--sea)}
   .storm p{max-width:19em;font:700 clamp(1.45rem,2.3vw,2.2rem)/1.1 var(--display);letter-spacing:-.015em;text-wrap:balance}
@@ -122,8 +128,8 @@ ${MOTION}
   .storm__kb b{font-size:.34em;letter-spacing:-.01em}
   .storm__cap{animation:drop linear both,fade-out linear forwards}
   .storm__kb{animation:rise linear both,tenths linear both,fade-out linear forwards}
-  .storm__cap{animation-timeline:--chart;animation-range:contain var(--cap) contain var(--lead),contain calc(var(--lead) + var(--run)) contain calc(var(--lead) + var(--run) + var(--cover) * .22)}
-  .storm__kb{animation-timeline:--chart;animation-range:contain calc(var(--lead) * .5) contain var(--lead),contain var(--lead) contain calc(var(--lead) + var(--run)),contain calc(var(--lead) + var(--run)) contain calc(var(--lead) + var(--run) + var(--cover) * .22)}
+  .storm__cap{animation-timeline:--chart;animation-range:contain var(--cap) contain var(--lead),contain var(--top) contain calc(var(--top) + var(--cover) * .22)}
+  .storm__kb{animation-timeline:--chart;animation-range:contain calc(var(--lead) * .5) contain var(--lead),contain var(--lead) contain var(--top),contain var(--top) contain calc(var(--top) + var(--cover) * .22)}
   .storm__name{animation:gust-in linear both,gust-out linear forwards;animation-timeline:--chart;animation-range:contain calc(var(--lead) + var(--run) * var(--a)) contain calc(var(--lead) + var(--run) * var(--b)),contain calc(var(--lead) + var(--run) * var(--c)) contain calc(var(--lead) + var(--run) * var(--d))}
 
   @media (min-width:901px){
@@ -146,7 +152,7 @@ ${MOTION}
   @media (max-width:900px){
     .hero{--lead:26svh;--run:230svh}
     .hero__track{margin-top:8px}
-    .hero__stage{animation:clear linear both;animation-timeline:--chart;animation-range:entry 60% entry 100%}
+    .hero__stage::after{animation:fade-out linear both;animation-timeline:--chart;animation-range:entry 60% entry 100%}
     /* A tall frame of the same chart, with the low in the middle of the screen and its reading
        stacked under the mark, where it fits. */
     .chart{width:182.4svh;inset:auto;top:-14svh;left:calc(50vw - 127.9svh);height:114svh}
@@ -170,16 +176,20 @@ ${MOTION}
     .hero__fc > *{max-width:min(430px,54vw)}
   }
 }}
-@keyframes mix-in{from{--mix:0}to{--mix:1}}
-@keyframes mix-out{from{--mix:1}to{--mix:0}}
-@keyframes blown{to{transform:translateX(-64vw) skewX(26deg)}}
-@keyframes shoved{to{transform:translateX(118%) skewX(-6deg)}}
+@keyframes zoom{to{scale:1.22}}
+@keyframes unzoom{to{transform:scale(.8197)}}
+@keyframes hide{from,to{visibility:hidden}}
+@keyframes on{from,to{visibility:visible}}
+@keyframes calm-in{0%,20%{opacity:0;transform:perspective(1000px) translateZ(-1px) scale(.35)}to{transform:perspective(1000px) translateZ(0) scale(1)}}
+@keyframes gale-out{from{transform:perspective(1000px) translateZ(0) scale(1) rotate(0)}70%{opacity:0}to{opacity:0;transform:perspective(1000px) translateZ(-1px) scale(2.7) rotate(-70deg)}}
+/* A pixel of depth keeps Firefox from drawing the outlined text again at every angle of the skew. */
+@keyframes blown{from{transform:perspective(1000px) translate3d(0,0,0) skewX(0)}to{transform:perspective(1000px) translate3d(-64vw,0,-1px) skewX(26deg)}}
+@keyframes shoved{from{transform:perspective(1000px) translate3d(0,0,0) skewX(0)}to{transform:perspective(1000px) translate3d(118%,0,-1px) skewX(-6deg)}}
 @keyframes drop{from{opacity:0;transform:translateY(-40px)}}
 @keyframes rise{from{opacity:0;transform:translateY(45%)}}
 @keyframes fade-out{to{opacity:0}}
-@keyframes gust-in{from{opacity:0;transform:translateX(52vw) skewX(30deg)}}
-@keyframes gust-out{to{opacity:0;transform:translateX(-60vw) skewX(30deg)}}
-@keyframes clear{from{--haze:90px}to{--haze:0px}}
+@keyframes gust-in{from{opacity:0;transform:perspective(1000px) translate3d(52vw,0,-1px) skewX(30deg)}to{transform:perspective(1000px) translate3d(0,0,0) skewX(0)}}
+@keyframes gust-out{from{transform:perspective(1000px) translate3d(0,0,0) skewX(0)}to{opacity:0;transform:perspective(1000px) translate3d(-60vw,0,-1px) skewX(30deg)}}
 
 /* ---------- sections ---------- */
 .sec{padding-block:clamp(72px,8vw,120px)}
@@ -379,7 +389,7 @@ ${[1, 2, 3, 4]
 .bn:has(#m${n}:focus-visible) label[for="m${n}"]{outline:3px solid var(--cold);outline-offset:3px}`,
   )
   .join("\n")}
-@supports not selector(:has(*)){.bn .bar{--o:var(--o1);--w:var(--w1)}.bn .v1{display:inline}.bn .bn__note--1{display:block}.bn__tabs,.fc fieldset{display:none}}
+@supports not selector(:has(*)){.bn .bar{--o:var(--o1);--w:var(--w1)}.bn .v1{display:inline}.bn .bn__note--1{display:block}.bn__tabs,.fc fieldset{display:none}.lo--site{opacity:1;visibility:inherit}.chart__kb--site{opacity:1}}
 @media (forced-colors:active){.bn .bar__fill,.wt__list li::after{forced-color-adjust:none}.fc input:checked{forced-color-adjust:none}${[1, 2, 3, 4].map((n) => `.bn:has(#m${n}:checked) label[for="m${n}"]`).join(",")}{outline:4px solid Highlight;outline-offset:2px}}
 ${MOTION}
   .bn__chart{view-timeline:--bn block}
@@ -407,7 +417,6 @@ ${MOTION}
 
 /* ---------- close: fair weather ---------- */
 .end{position:relative;isolation:isolate;overflow:hidden;overflow:clip;background:var(--sea);padding-block:clamp(88px,11vw,170px)}
-.end > svg{position:absolute;inset:0;z-index:-1;width:100%;height:100%}
 .end text{font:700 84px var(--display);fill:var(--cold)}
 .end text + text{font-size:46px;fill:var(--ink)}
 .end h2{font-size:clamp(2.8rem,6.4vw,5.75rem);line-height:.94;max-width:9em}

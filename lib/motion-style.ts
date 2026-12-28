@@ -30,19 +30,16 @@ export const MOTION_CSS = `
 /* Fronts on the edge of a band, and anywhere else a front is a page-wide line, move with the scroll. */
 .edge{position:absolute;z-index:1;left:0;top:-22px;width:100%;height:44px}
 .edge--up{transform:scaleY(-1)}
-.sea .iso path{vector-effect:non-scaling-stroke}
-.sea :is(.iso,text){transform-origin:var(--ox) var(--oy)}
 ${MOTION}
   :is(.edge,.xo__front){view-timeline:--front block}
   :is(.edge,.xo__front) > g{animation:drift linear both;animation-timeline:--front}
   .end{view-timeline:--end block}
-  .end .sea .iso{animation:calm linear both;animation-timeline:--end;animation-range:entry 0% cover 70%}
-  .end .sea text{animation:settle linear both;animation-timeline:--end;animation-range:entry 0% cover 50%}
+  .end .sea > *{animation:calm linear both;animation-timeline:--end;animation-range:entry 0% cover 60%}
 }}
 @keyframes drift{from{transform:translateX(-336px)}to{transform:none}}
 @keyframes run{from{transform:scaleX(0)}}
 @keyframes wake{0%{background-size:0 100%;background-position:0 0}35%{background-size:100% 100%;background-position:0 0}36%,70%{background-size:100% 100%;background-position:100% 0}100%{background-size:0 100%;background-position:100% 0}}
-/* The isobars end at the frame, so they only ever grow from their drawn size. */
-@keyframes calm{to{transform:scale(2.1)}}
-@keyframes settle{from{transform:scale(3)}}
+/* The isobars end at the frame, so they are only ever seen from closer than they were drawn. The pixel
+   of depth keeps Firefox from drawing them again at every step of the zoom (see lib/storm.ts). */
+@keyframes calm{from{transform:perspective(1000px) translateZ(-1px) scale(2.4)}to{transform:perspective(1000px) translateZ(0) scale(1)}}
 `;

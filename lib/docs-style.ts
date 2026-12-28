@@ -17,7 +17,6 @@ const DOCS_CSS = `
 
 .doc{min-width:0}
 .mast{position:relative;isolation:isolate;overflow:hidden;min-height:250px;padding:26px var(--gutter) 34px var(--pad);background:var(--sea);display:flex;flex-direction:column}
-.mast .sea{position:absolute;inset:0;z-index:-1;width:100%;height:100%}
 .mast text{font:700 60px var(--display);fill:var(--cold);paint-order:stroke;stroke:var(--sea);stroke-width:10}
 .mast text + text{font-size:22px;fill:var(--ink)}
 .crumb{display:flex;gap:10px;color:var(--ink);font-weight:500;margin-bottom:auto;padding-bottom:40px}
