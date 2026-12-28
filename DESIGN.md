@@ -194,7 +194,7 @@ Four printed grounds and two signals.
 - **Small** (0.86 to 0.95rem): notes and sources, in `muted`.
 
 ### Named Rules
-**The Halo Rule.** Text on the sea carries a sea-coloured outline (`paint-order: stroke fill; -webkit-text-stroke: 9px var(--sea)`) so isobars stop before the letters, as on a printed chart. Links get 5px and nav items 8px. Turn it off inside bulletins.
+**The Halo Rule.** Text on the sea carries a sea-coloured outline (`paint-order: stroke fill; -webkit-text-stroke: 9px var(--sea)`) so isobars stop before the letters, as on a printed chart. Links get 5px and nav items 8px. Turn it off inside bulletins. Forced colours drop it (`lib/style.ts`), because they paint it in the colour of the text.
 **The Japanese Rule.** Japanese headings are gothic, line height 1.35, no negative tracking, no closing 。. The English tagline keeps `lang="en"`. Lines break with `word-break: auto-phrase`; `keep-all` plus `<wbr>` covers headings elsewhere.
 **No Label Rule.** No small label sits above a heading.
 
@@ -220,10 +220,10 @@ The mark (`assets/nowaki-mark.svg`) is an N whose diagonal is a front, with one 
 ## Components
 
 ### Chart (signature, `components/Chart.tsx`)
-Server-rendered SVG, 1440 × 900, right-anchored. Kyushu and the Ryukyus come from Natural Earth 10m (`scripts/make-coast.mjs` writes `lib/coast.ts`). The low is one closed curve repeated with `<use style="--k:n">`; `--kb`, the reading being drawn, sets the spacing. `--kb` is a mix of `--pick` (the bulletin's radio, read with `:has()`) and `--storm` (the scroll). Ambient isobars outside the low are 1px at 38%, so the counted rings are the only dark lines.
+Server-rendered, 1440 × 900, right-anchored. The map, the ambient isobars and the fronts are inline SVG. Kyushu and the Ryukyus come from Natural Earth 10m (`scripts/make-coast.mjs` writes `lib/coast.ts`). Each reading of the low is a picture of its own: `rings(n)` in `lib/chart.ts` writes an SVG with exactly n rings, and `lib/storm.ts` sets it as a background. Ring k has the same shape in every picture, so two pictures overlay line for line. The bulletin's radio (`:has()`) shows one of them: more rings close in from outside, fewer open from the centre, and the last picture leaves. Ambient isobars outside the low are 1px at 38%, so the counted rings are the only dark lines.
 
 ### The storm (signature motion)
-The chart pins to the screen and the scroll takes it through the five measured readings, lightest first: 8.7, 9.9, 40.0, 80.4, 141.5 KB. It rests on each exact value while the name is on screen. The rings wind up into a typhoon and the fronts close. `stormOf()` in `components/Landing.tsx` writes the keyframes from the benchmark file, so a new measurement needs no design work. The caption carries the router note. The layer repeats the bulletin as a picture and is `aria-hidden`.
+The chart pins to the screen and the scroll takes it through the five measured readings, lightest first: 8.7, 9.9, 40.0, 80.4, 141.5 KB. It rests on each exact value while the name is on screen. The rings wind up into a typhoon and the fronts close. Between two readings the number is the ring that is passing the edge of the low, so it always counts what is drawn. `stormOf()` in `lib/storm.ts` writes the pictures and keyframes from the benchmark file, so a new measurement needs no design work. The caption carries the router note. The layer repeats the bulletin as a picture and is `aria-hidden`.
 
 ### The cold-front sheet
 The next section is paper with a cold front on its top edge, and it slides over the pinned chart: HTML arriving. On phones the bulletin rises over the chart first, so its switch redraws a chart you can see.
@@ -272,18 +272,22 @@ One authored moment, the storm, and short moves that each show an amount or a di
 | This page's weight, bars, line plots | Drawn from zero to the measured length | `--li`, `--bn`, `--bars`, `--sc` |
 | Jetstream | Browser and server come in from west and east; the stationary front forms where they meet | `--jd` |
 | Sequence and system diagrams | Each message crosses to the other lane | `--hop`, `--sys` |
-| Openers and closing band | Isobars spread from the high on load, and open out on scroll | `--xo`, `--end` |
+| Openers and closing band | Isobars spread from the high on load and open out on scroll; in the closing band they close in to the finished drawing | `--xo`, `--end` |
 | Page change | A cold front moves east; the old page is cut along its triangles (0.6 s) | view transition |
 
-On load the rings open once and the fronts sweep in (1.3 to 2 s). Changing the framework repacks the rings in 0.9 s. The docs do not move.
+On load the rings open once and the fronts sweep in (1.3 to 2 s). Changing the framework changes the rings in 0.9 s. The docs do not move.
 
 **The Weather Time Rule.** Scroll moves time or pressure. No fade or rise that means nothing.
+**The Drawn Once Rule.** While it moves, the chart is never drawn again: a frame only zooms, turns, shifts or fades a finished picture. The first version moved the 141 rings themselves and kept three to five cores busy in Firefox.
 **The Finished Drawing Rule.** Every scroll rule sits inside `MOTION` (`lib/motion-style.ts`): screen only, `prefers-reduced-motion: no-preference`, `@supports (animation-timeline: view())`. Without it the visitor gets the static page at its normal length, with every value drawn.
 **The Early End Rule.** A bar, line or figure is fully drawn by about the middle of the screen, so nobody reads a half-drawn value. Only the storm and the meteogram take longer: there the scroll is the subject.
 
 Practical notes, all measured in Chrome 159, WebKit 27 and Firefox 162:
 - Put the animated selector under the element that owns the timeline (`.hero :is(…)`). Chrome also resolved `--chart` outside its `timeline-scope`, and a class shared with the closing band kept its install command off screen.
-- Firefox needs `filter:url(#flat)` on the chart: 300 ms a frame without it, 17 ms with it.
+- Measure the CPU of all the browser's processes and threads, not only the frame time. The first storm looked smooth in Chrome while Firefox painted it on every core.
+- Firefox draws a flat picture again whenever its 2D scale changes, but one with any depth only once. So zooms and skews carry a pixel of depth (`perspective(1000px) translateZ(-1px) scale(…)`) and lose it at rest (`translateZ(0) scale(1)`), where the picture must be crisp. Inline SVG doesn't benefit; use a background image.
+- Don't zoom with `translateZ` alone. WebKit ignores it in snapshots (page transitions, screenshots) and draws the picture in the wrong place.
+- One animation per property on each element, or Chrome moves the layer on the main thread. That is why the map zooms in with `scale` and out with `transform`, and why each low sits in two boxes.
 - Below 780px of height the headline scrolls away instead of being blown; at 900px of width and less the chart follows the copy, in a taller frame; a phone on its side gets the whole chart.
 
 ## Do's and Don'ts

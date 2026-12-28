@@ -20,7 +20,7 @@ routes/       pages: / (landing), /ja, /docs/ and /docs/quickstart/; /docs/[...s
 content/docs/ the framework docs, synced from Tettu0530/nowaki: node scripts/sync-docs.mjs <tag> (never edit by hand)
 components/   shared server components
 islands/      client islands (only the copy button; the weather chart and its switches are SVG and CSS)
-lib/          copy (i18n.ts), styles (style.ts is the base, motion-style.ts the scroll and page transitions), the chart geometry (chart.ts, coast.ts), version and bundle size
+lib/          copy (i18n.ts), styles (style.ts is the base, motion-style.ts the scroll and page transitions), the chart (chart.ts, storm.ts, coast.ts), version and bundle size
 assets/fonts/ self-hosted Barlow, Barlow Semi Condensed, Overpass Mono (Latin subsets, OFL)
 static/       robots.txt, llms.txt, og.png, .well-known/ai-catalog.json (copied to public/)
 scripts/      docs sync, coastline and social-image generators, prerender finishing
