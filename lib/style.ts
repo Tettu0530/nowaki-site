@@ -123,7 +123,10 @@ code,pre{font-family:var(--mono);font-variant-ligatures:none}
 
 /* ---------- charts: isobars and fronts ---------- */
 .iso{fill:none;stroke:var(--iso);stroke-width:1.3}
-.iso .is-major{stroke-width:2.8}
+/* Open water behind a band or a masthead: a picture of isobars and, over it, the mark. */
+.sea{position:absolute;inset:0;z-index:-1}
+.sea > *{position:absolute;inset:0;width:100%;height:100%;transform-origin:var(--ox) var(--oy)}
+.sea i{background-size:100% 100%;background-repeat:no-repeat;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .fr{display:block;overflow:hidden}
 .fr__c{fill:var(--cold)}.fr__w{fill:var(--warm)}
 .fr__l{fill:none;stroke-width:4;stroke:var(--cold)}

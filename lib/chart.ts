@@ -119,7 +119,7 @@ export function front(curve: [Pt, Pt, Pt, Pt], kind: FrontKind, gap = 78, size =
 }
 
 /** One closed isobar around the origin at radius 1000: every ring of the low is this curve, scaled. */
-export const RING = (() => {
+const RING = (() => {
   const p: Pt[] = Array.from({ length: 28 }, (_, i) => {
     const a = (i / 28) * Math.PI * 2;
     const r = 1000 * (1 + 0.085 * Math.cos(2 * (a + 0.35)) + 0.028 * Math.cos(3 * a + 1.1));
@@ -127,3 +127,31 @@ export const RING = (() => {
   });
   return smooth(p, true);
 })();
+
+/** How far out ring k lies, in units of ring 1. Its turn depends on k alone too, so a low of n KB is the
+ *  first n rings at some zoom, and two lows can be laid over each other line for line. */
+export const reach = (k: number) => k ** 1.3;
+const turn = (k: number) => 6.2 * k ** 0.75;
+
+/** Half the width of the picture of n rings, over reach(n): room for the curve at any angle. */
+export const ROOM = 1.19;
+
+/** Isobars as a CSS image. Zooming or turning a picture is the GPU's work; moving the lines themselves
+ *  made browsers draw all of them again for every frame. #2b4d86 is --iso (lib/style.ts), because an
+ *  image cannot read the page's variables. */
+const picture = (view: string, body: string) =>
+  `url("data:image/svg+xml,${`<svg xmlns='http://www.w3.org/2000/svg' ${view} fill='none' stroke='#2b4d86' stroke-width='1.3'><style>path{vector-effect:non-scaling-stroke}</style>${body}</svg>`.replace(/[#<>]/g, encodeURIComponent)}")`;
+const major = (is: boolean) => (is ? " stroke-width='2.8'" : "");
+
+/** A field of isobars that fills its box, anchored like the charts (right, middle). */
+export const field = (lines: { level: number; d: string }[], w: number, h: number) =>
+  picture(`viewBox='0 0 ${w} ${h}' preserveAspectRatio='xMaxYMid slice'`, lines.map((l) => (l.d ? `<path d='${l.d}'${major(l.level % 20 === 0)}/>` : "")).join(""));
+
+/** The first n rings. */
+export function rings(n: number): string {
+  const w = r1(ROOM * reach(n));
+  const lines = Array.from({ length: n }, (_, i) => i + 1)
+    .map((k) => `<use href='#r' transform='rotate(${Math.round(turn(k))})scale(${+(reach(k) / 1000).toPrecision(4)})'${major(k % 5 === 0)}/>`)
+    .join("");
+  return picture(`viewBox='${-w} ${-w} ${2 * w} ${2 * w}'`, `<defs><path id='r' d='${RING}'/></defs>${lines}`);
+}

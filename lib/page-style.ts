@@ -10,7 +10,6 @@ export const PAGE_CSS = `${MOTION_CSS}
 @media (max-width:520px){.nav{margin-bottom:-68px}:is(.xo,.lost) .wrap{padding-top:68px}}
 /* ---------- opener ---------- */
 .xo{position:relative;isolation:isolate;overflow:hidden;overflow:clip;background:var(--sea);padding:clamp(44px,6vw,88px) 0 clamp(48px,6vw,84px)}
-.xo .sea{position:absolute;inset:0;z-index:-1;width:100%;height:100%}
 .xo__front{position:absolute;z-index:-1;left:0;bottom:0;width:100%;height:44px}
 .xo h1{max-width:12em;font-size:clamp(2.7rem,6vw,5.2rem);line-height:.96;letter-spacing:-.025em}
 :lang(ja) .xo h1{font-size:clamp(2rem,4.2vw,3.5rem);line-height:1.25}
@@ -21,17 +20,17 @@ export const PAGE_CSS = `${MOTION_CSS}
 .has-front{padding-bottom:clamp(92px,9vw,130px)}
 /* On load the calm spreads out from the high; scrolling away opens it further. */
 @media (prefers-reduced-motion:no-preference){
-  :is(.xo,.lost) .sea .iso{animation:spread 2s cubic-bezier(.3,.1,.3,1) backwards}
+  :is(.xo,.lost) .sea{animation:spread 2s cubic-bezier(.3,.1,.3,1) backwards}
   .xo__front{animation:pass 1.5s var(--ease) .25s backwards}
 }
 ${MOTION}
   .xo{view-timeline:--xo block;view-timeline-inset:0px}
-  .xo .sea .iso{animation:spread 2s cubic-bezier(.3,.1,.3,1) backwards,open-out linear both;animation-timeline:auto,--xo;animation-range:normal,exit 0% exit 100%}
-  .xo .sea text{animation:sink linear both;animation-timeline:--xo;animation-range:exit 0% exit 100%}
+  .xo .sea > *{animation:open-out linear both;animation-timeline:--xo;animation-range:exit 0% exit 100%}
+  .xo .sea svg{animation-name:sink}
 }}
-@keyframes spread{from{clip-path:circle(0 at var(--ox) var(--oy)) view-box}to{clip-path:circle(1500px at var(--ox) var(--oy)) view-box}}
+@keyframes spread{from{clip-path:circle(0 at var(--ox) var(--oy))}to{clip-path:circle(130vmax at var(--ox) var(--oy))}}
 @keyframes pass{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
-@keyframes open-out{to{transform:scale(2.3)}}
+@keyframes open-out{from{transform:perspective(1000px) translateZ(0) scale(1)}to{transform:perspective(1000px) translateZ(-1px) scale(2.3)}}
 @keyframes sink{to{transform:translateY(120px)}}
 /* ---------- sections ---------- */
 .sec{padding-block:clamp(56px,6vw,92px)}
@@ -142,7 +141,6 @@ ${MOTION}
 @media (max-width:760px){.fit{grid-template-columns:minmax(0,1fr)}}
 /* close */
 .end{position:relative;isolation:isolate;overflow:hidden;overflow:clip;background:var(--sea);padding-block:clamp(72px,8vw,120px)}
-.end > svg{position:absolute;inset:0;z-index:-1;width:100%;height:100%}
 .end h2{font-size:clamp(2.3rem,4.6vw,4rem);line-height:1;paint-order:stroke fill;-webkit-text-stroke:9px var(--sea)}
 :lang(ja) .end h2{font-size:clamp(1.8rem,3.4vw,2.8rem);line-height:1.3}
 .end__cta{margin-top:28px;display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center}
@@ -194,7 +192,6 @@ ${MOTION}
 @media (max-width:760px){.only{margin-left:0}}
 /* ---------- 404 ---------- */
 .lost{position:relative;isolation:isolate;overflow:hidden;min-height:100svh;background:var(--sea);display:grid;align-content:center;padding-block:56px}
-.lost .sea{position:absolute;inset:0;z-index:-1;width:100%;height:100%}
 .lost h1{font-size:clamp(3rem,7vw,6rem);line-height:.94;max-width:9em}
 .lost :is(h1,p){paint-order:stroke fill;-webkit-text-stroke:9px var(--sea)}
 .lost p{margin-top:20px;max-width:34em;font-size:1.12rem;color:var(--ink)}

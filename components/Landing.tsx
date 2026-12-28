@@ -13,36 +13,13 @@ import { STRINGS, GH } from "../lib/i18n.ts";
 import type { Locale } from "../lib/i18n.ts";
 import { NOWAKI_RELEASE, NOWAKI_VERSION } from "../lib/version.ts";
 import { shipped } from "../lib/bundle.ts";
+import { stormOf } from "../lib/storm.ts";
 import { SCALING, SOURCE_COMMIT } from "../lib/scaling.ts";
 import { JETSTREAM, LIVE_JS_KB } from "../lib/explainers.ts";
 
 const FWS = ["nowaki", "astro", "sveltekit", "nuxt", "next"] as const;
 const minor = (v: string) => v.split(".").slice(0, 2).join(".");
 const int = (v: number) => Math.round(v).toLocaleString("en-US");
-
-// While the chart is pinned, the scroll plays the five readings from the lightest to the heaviest:
-// it travels to each one, then rests on the exact value while the name is on screen. The lengths are
-// shares of --run (lib/home-style.ts).
-const TRAVEL = [0, 9, 24, 22, 26];
-const REST = [13, 12, 15, 15, 24];
-
-function stormOf(stops: { id: string; label: string; kb: number }[]) {
-  const total = stops.reduce((n, _, i) => n + TRAVEL[i] + REST[i], 0);
-  let at = 0;
-  const legs = stops.map((s, i) => {
-    const from = at;
-    const rest = from + TRAVEL[i];
-    at = rest + REST[i];
-    // The name blows in over the last part of the trip and leaves over the first part of the next.
-    const arrive = i === 0 ? -8 : rest - TRAVEL[i] * 0.42;
-    const gone = at + (TRAVEL[i + 1] ?? 20) * 0.42;
-    return { ...s, rest: rest / total, leave: at / total, arrive: arrive / total, gone: gone / total };
-  });
-  const frames = (prop: string, v: (kb: number) => string) =>
-    legs.map((l) => `${(l.rest * 100).toFixed(2)}%{${prop}:${v(l.kb)}}${(l.leave * 100).toFixed(2)}%{${prop}:${v(l.kb)};animation-timing-function:cubic-bezier(.5,0,.25,1)}`).join("");
-  const css = `@keyframes storm{${frames("--storm", (kb) => kb.toFixed(2))}}@keyframes tenths{${frames("--tenths", (kb) => String(Math.round(kb * 10)))}}`;
-  return { legs, css };
-}
 
 // Sizes of the example in the build section, gzip -9, built with nowaki 0.20.0 (live.js: LIVE_JS_KB).
 const EXAMPLE_KB = { counter: "0.2", islands: "1.5" };
@@ -100,10 +77,7 @@ export default function Landing({ locale }: { locale: Locale }) {
     { id: "site", label: h.chart.site, kb: siteKB },
     ...FWS.filter((fw) => SCALING?.frameworks[fw]).map((fw) => ({ id: fw as string, label: SCALING!.frameworks[fw].label, kb: SCALING!.frameworks[fw].cells["10x1"].home.jsKB })),
   ];
-  const pick = readings
-    .map((r) => `.hero:has(#c-${r.id}:checked){--pick:${r.kb.toFixed(2)}}.hero:has(#c-${r.id}:checked) .chart__kb--${r.id}{--on:1}`)
-    .join("");
-  const storm = stormOf(readings.slice(1).sort((a, b) => a.kb - b.kb));
+  const storm = stormOf(readings, "site");
 
   return (
     <>
@@ -113,11 +87,11 @@ export default function Landing({ locale }: { locale: Locale }) {
 
       <SiteNav locale={locale} page="home" />
       <main>
-      <div class="hero" style={`--site:${kb}`}>
-        <style>{pick + storm.css}</style>
+      <div class="hero">
+        <style {...html(storm.css)} />
         <div class="hero__track">
           <div class="hero__stage">
-            <Chart label={h.chart.label.replace("{kb}", kb)} mark={h.chart.mark} readings={readings.map((r) => ({ id: r.id, kb: r.kb, text: `${r.kb.toFixed(1)} KB` }))} />
+            <Chart label={h.chart.label.replace("{kb}", kb)} mark={h.chart.mark} readings={readings.map((r) => ({ id: r.id, text: `${r.kb.toFixed(1)} KB` }))} storm={storm.levels} />
             {/* Repeats the bulletin's list as a picture, so it is hidden from assistive technology. */}
             <div class="storm" aria-hidden="true">
               <div class="storm__cap">

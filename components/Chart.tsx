@@ -1,9 +1,10 @@
-// The landing's surface weather chart, server-rendered SVG. JavaScript is pressure: every ring of
-// the low is 1 KB. The rings are one curve, scaled by its number (--k) over the reading being drawn
-// (--kb), so changing the reading repacks the same rings. Two things change it, both in CSS
-// (lib/home-style.ts): the radio group in the bulletin, and the scroll while the chart is pinned.
+// The landing's surface weather chart. JavaScript is pressure: every ring of the low is 1 KB. The map,
+// the ambient weather and the fronts are server-rendered SVG; each low is a picture of its rings
+// (lib/chart.ts), and changing the reading exchanges the pictures while they zoom. Two things change
+// it, both in CSS (lib/home-style.ts, lib/storm.ts): the radio group in the bulletin, and the scroll
+// while the chart is pinned. Everything that moves is a layer of its own, so nothing is redrawn.
 import { GRATICULE, LAND } from "../lib/coast.ts";
-import { front, isobars, RING, seeded } from "../lib/chart.ts";
+import { field, front, isobars, seeded } from "../lib/chart.ts";
 
 const COLD = front([[1002, 496], [930, 640], [720, 690], [470, 930]], "cold", 84, 17, -1);
 const WARM = front([[1022, 486], [1130, 500], [1260, 590], [1480, 596]], "warm", 84, 16, -1);
@@ -17,56 +18,62 @@ const FIELD = [
 // Only the lines outside the low; inside it the rings take over.
 const AMBIENT = isobars(FIELD, [1003, 1007, 1011, 1015, 1019, 1023, 1027], 1440, 900, 30);
 
-export type Reading = { id: string; kb: number; text: string };
+export type Reading = { id: string; text: string };
 
-export default function Chart({ label, mark, readings }: { label: string; mark: string; readings: Reading[] }) {
-  const max = Math.floor(Math.max(...readings.map((r) => r.kb)));
+const sheet = { viewBox: "0 0 1440 900", preserveAspectRatio: "xMaxYMid slice" };
+
+export default function Chart({ label, mark, readings, storm }: { label: string; mark: string; readings: Reading[]; storm: string[] }) {
   const kbX = /^\w/.test(mark) ? 1092 : 1138; // clears "L" or the wider 低
   return (
-    <svg class="chart" viewBox="0 0 1440 900" preserveAspectRatio="xMaxYMid slice" role="img" aria-label={label}>
-      <defs>
-        <path id="ring" d={RING} />
-        {/* Changes nothing on screen. Firefox gives each moving ring a surface of its own; a filter on
-            the chart makes it draw all of them as one (300 ms a frame without it, 17 ms with it). */}
-        <filter id="flat" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
-          <feConvolveMatrix order="1" kernelMatrix="1" />
-        </filter>
-      </defs>
-      <g class="chart__cam">
+    <div class="chart" role="img" aria-label={label}>
+      <svg class="ly chart__map" {...sheet}>
         <path class="chart__land" d={LAND} />
         <path class="chart__grid" d={GRATICULE} />
-        <g class="iso chart__amb">
-          {AMBIENT.map((l) => (
-            <path d={l.d} class={l.level % 20 === 3 || l.level === 1011 ? "is-major" : undefined} />
-          ))}
-        </g>
-        <g transform="translate(1010 470)">
-          <g class="iso chart__low">
-            {Array.from({ length: max }, (_, i) => (
-              <use href="#ring" class={(i + 1) % 5 === 0 ? "is-major" : undefined} style={`--k:${i + 1}`} />
+      </svg>
+      <div class="ly calm">
+        <div class="ly calm__in">
+          <svg class="ly iso chart__amb" {...sheet}>
+            {AMBIENT.map((l) => (
+              <path d={l.d} />
             ))}
-          </g>
-        </g>
-        <g class="chart__cold fr--cold">
-          <path class="fr__l" d={COLD.line} />
-          <path class="fr__c" d={COLD.cold} />
-        </g>
-        <g class="chart__warm fr--warm">
-          <path class="fr__l" d={WARM.line} />
-          <path class="fr__w" d={WARM.warm} />
-        </g>
-      </g>
-      <g class="chart__mark" style={`--dx:${1040 - kbX}px`}>
+          </svg>
+          <div class="ly low">
+            {readings.map((r) => (
+              <i class={`lo lo--${r.id}`} />
+            ))}
+          </div>
+          <svg class="ly" {...sheet} style={`--dx:${1040 - kbX}px`}>
+            {readings.map((r) => (
+              <text x={kbX} y="430" class={`chart__kb chart__kb--${r.id}`}>
+                {r.text}
+              </text>
+            ))}
+          </svg>
+        </div>
+      </div>
+      <div class="ly gale">
+        <div class="ly gale__in">
+          <div class="ly low">
+            {storm.map((id) => (
+              <i class={`st st--${id}`} />
+            ))}
+          </div>
+        </div>
+      </div>
+      <svg class="ly chart__cold fr--cold" {...sheet}>
+        <path class="fr__l" d={COLD.line} />
+        <path class="fr__c" d={COLD.cold} />
+      </svg>
+      <svg class="ly chart__warm fr--warm" {...sheet}>
+        <path class="fr__l" d={WARM.line} />
+        <path class="fr__w" d={WARM.warm} />
+      </svg>
+      <svg class="ly" {...sheet}>
         <text x="1040" y="432" class="chart__l">
           {mark}
         </text>
-        {readings.map((r) => (
-          <text x={kbX} y="430" class={`chart__kb chart__kb--${r.id}`}>
-            {r.text}
-          </text>
-        ))}
-      </g>
-    </svg>
+      </svg>
+    </div>
   );
 }
 
@@ -87,16 +94,17 @@ export function Front({ kind, class: cls = "" }: { kind: "cold" | "warm" | "stil
   );
 }
 
-/** Open water for bands and mastheads: a seeded field of isobars, stable for each key. */
+/** Open water for bands and mastheads: a seeded field of isobars, stable for each key. The lines are
+ *  one picture, so that a band can zoom them without drawing them again. */
 export function Sea({ seed, w = 1440, h = 360, high, mark, unit }: { seed: string; w?: number; h?: number; high?: { x: number; y: number }; mark?: string; unit?: string }) {
   const rnd = seeded(seed);
   const at = high ?? { x: w * (0.74 + rnd() * 0.12), y: h * (0.3 + rnd() * 0.4) };
-  const field = [
+  const systems = [
     { x: at.x, y: at.y, d: -26, r: h * 0.62 },
     { x: w * (0.3 + rnd() * 0.12), y: h * (rnd() > 0.5 ? 1.7 : -0.7), d: 18, r: h * 0.7 },
     { x: w * (1.05 + rnd() * 0.1), y: h * (rnd() > 0.5 ? 1.6 : -0.6), d: 20, r: h * 0.7 },
   ];
-  const lines = isobars(field, [1000, 1004, 1008, 1012, 1016, 1020, 1024, 1028, 1032], w, h, Math.min(28, Math.max(18, h / 16)));
+  const lines = isobars(systems, [1000, 1004, 1008, 1012, 1016, 1020, 1024, 1028, 1032], w, h, Math.min(28, Math.max(18, h / 16)));
   // The mark sits in the middle of the innermost ring, which the neighbouring systems push around.
   const inner = lines.filter((l) => l.d).sort((a, b) => b.level - a.level)[0];
   const rings = (inner?.d.split("M").filter(Boolean) ?? []).map((sub) => {
@@ -109,12 +117,10 @@ export function Sea({ seed, w = 1440, h = 360, high, mark, unit }: { seed: strin
   });
   const c = rings.sort((a, b) => Math.hypot(a.x - at.x, a.y - at.y) - Math.hypot(b.x - at.x, b.y - at.y))[0] ?? at;
   return (
-    <svg class="sea" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMaxYMid slice" aria-hidden="true" style={`--ox:${Math.round(c.x)}px;--oy:${Math.round(c.y)}px`}>
-      <g class="iso">
-        {lines.map((l) => (l.d ? <path d={l.d} class={l.level % 20 === 0 ? "is-major" : undefined} /> : null))}
-      </g>
+    <div class="sea" aria-hidden="true" style={`--ox:${Math.round((100 * c.x) / w)}%;--oy:${Math.round((100 * c.y) / h)}%`}>
+      <i style={`background-image:${field(lines, w, h)}`} />
       {mark ? (
-        <>
+        <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMaxYMid slice">
           <text x={c.x} y={c.y + 8} text-anchor="middle">
             {mark}
           </text>
@@ -123,9 +129,9 @@ export function Sea({ seed, w = 1440, h = 360, high, mark, unit }: { seed: strin
               {unit}
             </text>
           ) : null}
-        </>
+        </svg>
       ) : null}
-    </svg>
+    </div>
   );
 }
 
