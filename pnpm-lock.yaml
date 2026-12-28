@@ -10,13 +10,13 @@ importers:
     dependencies:
       '@nowaki-dev/runtime':
         specifier: ^0.20.0
-        version: 0.20.0(preact-render-to-string@6.8.2)(preact@10.29.8)
+        version: 0.20.0(preact-render-to-string@6.8.4)(preact@11.3.0)
       preact:
-        specifier: ^10.25.4
-        version: 10.29.8(preact-render-to-string@6.8.2)
+        specifier: ^11.3.0
+        version: 11.3.0(preact-render-to-string@6.8.4)
       preact-render-to-string:
-        specifier: ^6.8.2
-        version: 6.8.2(preact@10.29.8)
+        specifier: ^6.8.4
+        version: 6.8.4(preact@11.3.0)
     devDependencies:
       nowaki:
         specifier: ^0.20.0
@@ -68,15 +68,15 @@ packages:
     engines: {node: '>=22'}
     hasBin: true
 
-  preact-render-to-string@6.8.2:
-    resolution: {integrity: sha512-Hdx7cKD3AMYgt795TdddBpUbuGEFoL/VeA6s7VrBt9Gjt0r6rCy5wMp5xkDjQ9cbKj62frHsEx1x8yV6EjoOpg==}
+  preact-render-to-string@6.8.4:
+    resolution: {integrity: sha512-OsrJuD6MuGhgmrwdqjPU4iJaCLcgLLz9XUBVZmrjzqTgdLZ1dzlCOue+i2L4Tv9gSSw9rhTff5Zgu5lTfP4iZA==}
     peerDependencies:
       preact: '>=10 || >= 11.0.0-0'
 
-  preact@10.29.8:
-    resolution: {integrity: sha512-ej2aVZ+vZ8WO7tvlQWRM9N63A0KzF9q4mWJfDUHgYaIofWY9hu74QdnQrjoPMmZi2/nZ5gN0bJCQF49xQqx09Q==}
+  preact@11.3.0:
+    resolution: {integrity: sha512-wVrk8JgYg6prRFvdGssPI+ZDFNKc5sAlihtovQ/9ZiLYgqctQMGCzlXuPUeYuAO7WwjTPLhvsrD+xMrHZqdKfg==}
     peerDependencies:
-      preact-render-to-string: '>=5'
+      preact-render-to-string: '>=6.7.0'
     peerDependenciesMeta:
       preact-render-to-string:
         optional: true
@@ -98,10 +98,10 @@ snapshots:
   '@nowaki-dev/cli-win32-x64@0.20.0':
     optional: true
 
-  '@nowaki-dev/runtime@0.20.0(preact-render-to-string@6.8.2)(preact@10.29.8)':
+  '@nowaki-dev/runtime@0.20.0(preact-render-to-string@6.8.4)(preact@11.3.0)':
     dependencies:
-      preact: 10.29.8(preact-render-to-string@6.8.2)
-      preact-render-to-string: 6.8.2(preact@10.29.8)
+      preact: 11.3.0(preact-render-to-string@6.8.4)
+      preact-render-to-string: 6.8.4(preact@11.3.0)
 
   nowaki@0.20.0:
     optionalDependencies:
@@ -111,10 +111,10 @@ snapshots:
       '@nowaki-dev/cli-linux-x64-gnu': 0.20.0
       '@nowaki-dev/cli-win32-x64': 0.20.0
 
-  preact-render-to-string@6.8.2(preact@10.29.8):
+  preact-render-to-string@6.8.4(preact@11.3.0):
     dependencies:
-      preact: 10.29.8(preact-render-to-string@6.8.2)
+      preact: 11.3.0(preact-render-to-string@6.8.4)
 
-  preact@10.29.8(preact-render-to-string@6.8.2):
+  preact@11.3.0(preact-render-to-string@6.8.4):
     optionalDependencies:
-      preact-render-to-string: 6.8.2(preact@10.29.8)
+      preact-render-to-string: 6.8.4(preact@11.3.0)
